@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+@theme {
+  --color-pine: #172f29;
+  --color-paper: #f3eee1;
+  --color-ink: #21392f;
+  --font-sans: Inter, system-ui, sans-serif;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+
+  html,
+  body {
+    background: #f3eee1;
+    color: #21392f;
+    min-height: 100%;
+  }
+}
