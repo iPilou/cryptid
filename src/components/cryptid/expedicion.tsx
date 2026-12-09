@@ -386,6 +386,17 @@ export function Expedicion() {
                   }}
                   dangerouslySetInnerHTML={{ __html: mapaHtml }}
                 />
+                <ul className="leyenda">
+                  <li><i style={{ background: "#2f9a3e" }} />Bosque</li>
+                  <li><i style={{ background: "#f0c22e" }} />Desierto</li>
+                  <li><i style={{ background: "#4eb4ee" }} />Agua</li>
+                  <li><i style={{ background: "#5a2d88" }} />Pantano</li>
+                  <li><i style={{ background: "#c5c9d0" }} />Montaña</li>
+                  <li><i className="piedra" />Menhir</li>
+                  <li><i className="casa" />Cabaña</li>
+                  <li><i className="oso" />Oso</li>
+                  <li><i className="puma" />Puma</li>
+                </ul>
                 <div className="herramientas">
                   <button type="button" className="pildora" onClick={() => setAmpliar((valor) => !valor)}>
                     {ampliar ? "Ajustar mapa" : "Ampliar mapa"}
@@ -401,8 +412,8 @@ export function Expedicion() {
                 </div>
               </div>
               <aside className="panel">
-                <div className={partida.avanzada ? "carta negra" : "carta"}>
-                  <small>Tu pista privada</small>
+                <div className={mia?.negativa ? "carta negra" : "carta"}>
+                  <small>{mia?.negativa ? "Tu pista negra" : "Tu pista blanca"}</small>
                   <p className="pista">{mia?.texto}</p>
                 </div>
                 <div className="carta">
