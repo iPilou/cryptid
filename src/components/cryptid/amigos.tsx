@@ -161,7 +161,7 @@ export function Amigos() {
     return (
       <form className="setup" onSubmit={abrir}>
         <h2>Mesa con amigos</h2>
-        <p className="nota">
+        <p className="explicacion">
           Quien abre la mesa pone un nombre. Los demás escriben el mismo nombre, eligen un color libre y solo entonces ven su pista. Nadie recibe la pista de otro.
         </p>
         <label className="numero">
