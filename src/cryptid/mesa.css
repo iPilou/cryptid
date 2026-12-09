@@ -356,6 +356,12 @@
   height: auto;
 }
 
+.cuaderno .num {
+  font: 800 8px system-ui;
+  fill: #fffaf2;
+  stroke: none;
+}
+
 .cuaderno .coord {
   font: 700 7.5px system-ui;
   fill: #2a241c;
@@ -419,7 +425,7 @@
 
 .cuaderno .leyenda .puma {
   background: transparent;
-  border: 2px solid #e24b2c;
+  border: 3px solid #e10600;
 }
 
 .cuaderno .herramientas,

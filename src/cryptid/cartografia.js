@@ -2,7 +2,7 @@
 import {coordenada, terrenos, colores} from "./mapa.js";
 import {nombres} from "./motor.js";
 export const tintas = ["#b55248","#3d5cb5","#c4892a","#8a4d86","#2a7f7c"];
-const fondos = {F:"#8eae78",A:"#8eb8cc",M:"#c9c7c0",P:"#9a789c",D:"#e4c97a"};
+const fondos = {F:"#3e9a46",A:"#5aaee0",M:"#c8ccd1",P:"#6a3a88",D:"#efc53a"};
 
 function puntos(r) {
   return Array.from({length:6},(_,k)=>{
@@ -30,12 +30,17 @@ export function dibujar(mapa, {fichas,seleccion=-1,posibles,mini=false}={}) {
   const contenido = mapa.map(c=>{
     const f=fichas?.[c.i] || [];
     const x=r+1.5*r*(c.i%12)+4, y=h*(0.5+Math.floor(c.i/12)+(c.i%2)*0.5)+4;
-    let interior = `<polygon points="${puntos(r)}" fill="${fondos[c.terreno]}" stroke="#1a1814" stroke-width="1.15"/>`;
-    if (c.animal) {
-      const oso = c.animal==="oso";
-      interior += `<polygon points="${puntos(r-2.2)}" fill="none" stroke="${oso?"#2a241c":"#a33b2c"}" stroke-width="1.8" ${oso?'stroke-dasharray="4 2.5"':""}/>`;
+    let interior = `<polygon points="${puntos(r)}" fill="${fondos[c.terreno]}" stroke="#161410" stroke-width="1.2"/>`;
+    if (c.animal === "oso") {
+      interior += `<polygon points="${puntos(r-2.1)}" fill="none" stroke="#f7f4ee" stroke-width="5.2"/>`;
+      interior += `<polygon points="${puntos(r-2.1)}" fill="none" stroke="#1a140e" stroke-width="3.4" stroke-dasharray="7 4"/>`;
+    } else if (c.animal === "puma") {
+      interior += `<polygon points="${puntos(r-2.1)}" fill="none" stroke="#e10600" stroke-width="4.4"/>`;
     }
     if (c.estructura) interior += marca(c.estructura.tipo, colores[c.estructura.color]);
+    if (c.esquina) {
+      interior += `<g transform="translate(-12,-11)"><circle r="6.2" fill="#16120e" stroke="#f6f1e4" stroke-width="1"/><text class="num" y="2.6" text-anchor="middle">${c.loseta}</text></g>`;
+    }
     if (!mini) {
       interior += `<text class="coord" y="18" text-anchor="middle">${coordenada(c.i)}</text>`;
       f.forEach(({jugador,si},k)=>{

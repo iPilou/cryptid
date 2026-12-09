@@ -387,11 +387,11 @@ export function Expedicion() {
                   dangerouslySetInnerHTML={{ __html: mapaHtml }}
                 />
                 <ul className="leyenda">
-                  <li><i style={{ background: "#8eae78" }} />Bosque</li>
-                  <li><i style={{ background: "#e4c97a" }} />Desierto</li>
-                  <li><i style={{ background: "#8eb8cc" }} />Agua</li>
-                  <li><i style={{ background: "#9a789c" }} />Pantano</li>
-                  <li><i style={{ background: "#c9c7c0" }} />Montaña</li>
+                  <li><i style={{ background: "#3e9a46" }} />Bosque</li>
+                  <li><i style={{ background: "#efc53a" }} />Desierto</li>
+                  <li><i style={{ background: "#5aaee0" }} />Agua</li>
+                  <li><i style={{ background: "#6a3a88" }} />Pantano</li>
+                  <li><i style={{ background: "#c8ccd1" }} />Montaña</li>
                   <li><i className="piedra" />Menhir</li>
                   <li><i className="casa" />Cabaña</li>
                   <li><i className="oso" />Oso</li>

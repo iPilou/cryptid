@@ -132,6 +132,8 @@ export function montar(rec) {
       const i = (y - 1) * 12 + (x - 1);
       mapa[i].terreno = TERRENO[MAPA[loseta][local]];
       mapa[i].animal = PUMA[loseta][local] === "1" ? "puma" : OSO[loseta][local] === "1" ? "oso" : null;
+      mapa[i].loseta = loseta + 1;
+      mapa[i].esquina = paso === 1;
     }
   }
   rec[5].forEach((codigo, k) => {
