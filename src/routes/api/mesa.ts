@@ -1,0 +1,42 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { abrirMesa, entrarMesa, estadoMesa, mover, sentar } from "@/cryptid/sala.server";
+
+function json(body: unknown, status = 200) {
+  return new Response(JSON.stringify(body), {
+    status,
+    headers: { "content-type": "application/json", "cache-control": "no-store" },
+  });
+}
+
+async function responder(trabajo: () => Promise<unknown>) {
+  try {
+    return json(await trabajo());
+  } catch (error) {
+    const status = (error as { status?: number }).status ?? 500;
+    const message = status === 400 ? (error as Error).message : "La mesa no ha respondido.";
+    return json({ error: message }, status);
+  }
+}
+
+const handle = ({ request }: { request: Request }) => {
+  const url = new URL(request.url);
+  if (request.method === "GET") {
+    const codigo = url.searchParams.get("codigo") ?? "";
+    const ficha = url.searchParams.get("ficha") ?? "";
+    return responder(() => (ficha ? estadoMesa(codigo, ficha) : entrarMesa(codigo)));
+  }
+  if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
+  return responder(async () => {
+    const body = await request.json();
+    if (body.op === "abrir") return abrirMesa(body);
+    if (body.op === "sentar") return sentar(body);
+    if (body.op === "jugar") return mover(body);
+    const error = new Error("Operación desconocida.") as Error & { status?: number };
+    error.status = 400;
+    throw error;
+  });
+};
+
+export const Route = createFileRoute("/api/mesa")({
+  server: { handlers: { GET: handle, POST: handle } },
+});

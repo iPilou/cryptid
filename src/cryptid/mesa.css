@@ -544,3 +544,36 @@
     margin-top: 14px;
   }
 }
+
+.cuaderno .modos {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0 16px;
+}
+
+.cuaderno .modos .pildora[aria-pressed="true"] {
+  background: var(--oscuro);
+  color: #fcf7e6;
+}
+
+.cuaderno .colores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 14px 0;
+}
+
+.cuaderno .color {
+  border: 2px solid #1a140e;
+  border-radius: 999px;
+  color: #fffaf2;
+  font-weight: 700;
+  padding: 10px 16px;
+  text-shadow: 0 1px 1px #0008;
+}
+
+.cuaderno .codigo-mesa {
+  font-family: Georgia, serif;
+  font-size: 32px;
+  margin: 8px 0;
+}

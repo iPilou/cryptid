@@ -14,6 +14,7 @@ import { coordenada, terrenos } from "@/cryptid/mapa.js";
 import { describir, dibujar, fondos, pieza, tintas } from "@/cryptid/cartografia.js";
 import { disponible, jugar, nombres, nuevaPartida, vista } from "@/cryptid/motor.js";
 import { decidir } from "@/cryptid/rivales.js";
+import { Amigos } from "@/components/cryptid/amigos";
 import "@/cryptid/mesa.css";
 
 const CLAVE = "cryptid.cuaderno.1";
@@ -149,6 +150,7 @@ export function Expedicion() {
   const [numero, setNumero] = useState("");
   const [aviso, setAviso] = useState("");
   const [listo, setListo] = useState(false);
+  const [modo, setModo] = useState<"solo" | "amigos">("solo");
 
   useLayoutEffect(() => {
     const marcoEl = marco.current;
@@ -166,6 +168,7 @@ export function Expedicion() {
       setNivel(previa.dificultad);
     }
     setListo(true);
+    if (new URLSearchParams(window.location.search).has("mesa")) setModo("amigos");
   }, []);
 
   useEffect(() => {
@@ -284,6 +287,17 @@ export function Expedicion() {
               height="1644"
               alt="Cryptid. Una criatura emerge del lago bajo el observatorio."
             />
+            <div className="modos">
+              <button type="button" className="pildora" aria-pressed={modo === "solo"} onClick={() => setModo("solo")}>
+                Contra la máquina
+              </button>
+              <button type="button" className="pildora" aria-pressed={modo === "amigos"} onClick={() => setModo("amigos")}>
+                Con amigos
+              </button>
+            </div>
+            {modo === "amigos" ? (
+              <Amigos />
+            ) : (
             <form
               className="setup"
               onSubmit={(event) => {
@@ -381,6 +395,7 @@ export function Expedicion() {
                 </button>
               </div>
             </form>
+            )}
           </section>
         ) : (
           <>

@@ -58,7 +58,6 @@ function ocupantes(celda, fichas) {
   fichas.forEach((f) =>
     piezas.push(pieza(f.si ? "disco" : "cubo", tintas[f.jugador], f.jugador + 1)),
   );
-  // Una o dos filas siempre quedan dentro del hexágono, incluso con cinco jugadores y una estructura.
   const dosFilas = piezas.length > 3;
   const escala = piezas.length < 3 ? 1.06 : 0.82;
   return piezas
@@ -75,7 +74,8 @@ function ocupantes(celda, fichas) {
     .join("");
 }
 
-export function dibujar(mapa, { fichas, seleccion = -1, posibles } = {}) {
+export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos } = {}) {
+  const quien = (j) => apodos?.[j] || nombres[j];
   const h = Math.sqrt(3) * 28;
   const contenido = mapa
     .map((c) => {
@@ -89,7 +89,7 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles } = {}) {
         : "";
       const etiqueta = [
         describir(c),
-        ...f.map((v) => nombres[v.jugador] + " " + (v.si ? "disco" : "cubo")),
+        ...f.map((v) => quien(v.jugador) + " " + (v.si ? "disco" : "cubo")),
       ].join(", ");
       const elegida = c.i === seleccion;
       return `<g transform="translate(${x} ${y.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" aria-pressed="${elegida}" aria-label="${etiqueta}">

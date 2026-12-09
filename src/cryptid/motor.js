@@ -3,6 +3,9 @@ import {configurarMesa, dificultades} from "./config.js";
 import {crearEnigma, coordenada} from "./mapa.js";
 
 export const nombres = ["Tú","Vega","Darwin","Lince","Atlas"];
+function apodo(s, j) {
+  return (s.apodos && s.apodos[j]) || nombres[j];
+}
 export function nuevaPartida(rivales, dificultad, avanzada, rng = Math.random, id) {
   if (!dificultades.includes(dificultad)) throw new RangeError("Nivel de dificultad desconocido.");
   const enigma = id
@@ -47,7 +50,7 @@ function resolverBusqueda(s) {
     if (s.fichas[i].some(f=>f.jugador===j)) continue;
     const si = s.catalogo[s.pistas[j]].si[i];
     colocar(s,i,j,si);
-    s.historial.push(`${nombres[j]} · ${si?"disco":"cubo"} en ${coordenada(i)}.`);
+    s.historial.push(`${apodo(s, j)} · ${si?"disco":"cubo"} en ${coordenada(i)}.`);
     if (!si) return compensar(s);
   }
   s.victoria = s.turno;
@@ -60,7 +63,7 @@ export function jugar(s, movimiento) {
   const miPista = s.catalogo[s.pistas[j]];
   if (tipo==="cubo" && ["inicio","cubo"].includes(s.fase)) {
     colocar(s,i,j,false);
-    s.historial.push(`${nombres[j]} · cubo en ${coordenada(i)}.`);
+    s.historial.push(`${apodo(s, j)} · cubo en ${coordenada(i)}.`);
     if (s.fase==="inicio") {
       s.apertura++;
       s.turno=(j+1)%s.n;
@@ -70,19 +73,19 @@ export function jugar(s, movimiento) {
   }
   if (tipo==="disco" && s.fase==="disco") {
     colocar(s,i,j,true);
-    s.historial.push(`${nombres[j]} · disco adicional en ${coordenada(i)}.`);
+    s.historial.push(`${apodo(s, j)} · disco adicional en ${coordenada(i)}.`);
     return resolverBusqueda(s);
   }
   if (s.fase!=="turno") throw Error("Acción fuera de turno");
   if (tipo==="preguntar" && Number.isInteger(jugador) && jugador>=0 && jugador<s.n && jugador!==j && disponible(s,i,jugador)) {
     const si = s.catalogo[s.pistas[jugador]].si[i];
     colocar(s,i,jugador,si);
-    s.historial.push(`${nombres[j]} → ${nombres[jugador]} en ${coordenada(i)} · ${si?"sí, disco":"no, cubo"}.`);
+    s.historial.push(`${apodo(s, j)} → ${apodo(s, jugador)} en ${coordenada(i)} · ${si?"sí, disco":"no, cubo"}.`);
     return si ? siguiente(s) : compensar(s);
   }
   if (tipo==="buscar" && miPista.si[i] && !s.fichas[i].some(f=>!f.si)) {
     s.busqueda = i;
-    s.historial.push(`${nombres[j]} inicia una búsqueda en ${coordenada(i)}.`);
+    s.historial.push(`${apodo(s, j)} inicia una búsqueda en ${coordenada(i)}.`);
     if (disponible(s,i,j)) colocar(s,i,j,true);
     else if (libres(s,j,true).length) { s.fase="disco"; return; }
     return resolverBusqueda(s);
