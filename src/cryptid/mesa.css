@@ -3,640 +3,544 @@
 @import "@fontsource/inter/700.css";
 
 .cuaderno {
-  --tinta: #21392f;
-  --papel: #f0eadb;
-  --linea: #c4beaa;
-  --oscuro: #172f29;
-  --oro: #be9954;
-  color-scheme: light;
+  --ink: #e9eee4;
+  --mute: #a7bbb6;
+  --line: #395450;
+  --sea: #112d30;
+  --gold: #f3cb79;
   min-height: 100svh;
-  color: var(--tinta);
-  background: #f3eee1;
-  background-image: repeating-linear-gradient(3deg, transparent 0 3px, #70624205 3px 4px);
-  font: 16px/1.48 Inter, system-ui, sans-serif;
+  color: var(--ink);
+  color-scheme: dark;
+  background: radial-gradient(ellipse at 10% 12%, #214643, transparent 56%), #10292c;
+  font:
+    15px/1.45 Inter,
+    system-ui,
+    sans-serif;
 }
-
-.cuaderno header {
-  height: 65px;
-  background: var(--oscuro);
-  color: #fcf7e6;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 max(16px, 4vw);
-  border-bottom: 3px solid #aa8b50;
-}
-
-.cuaderno .marca {
-  font: bold 26px Georgia, serif;
-  letter-spacing: -0.7px;
-  display: flex;
-  align-items: center;
-  gap: 12px;
-}
-
-.cuaderno .marca-icon {
-  color: #d9bd7a;
-  font-size: 30px;
-}
-
-.cuaderno button,
-.cuaderno select {
-  font: inherit;
-  color: inherit;
-}
-
-.cuaderno .enlace {
-  background: none;
-  color: inherit;
-  border: 0;
-  text-decoration: underline;
-  text-underline-offset: 5px;
-  font-size: 14px;
-}
-
-.cuaderno .enlace:hover {
-  color: #c09348;
-}
-
 .cuaderno main {
   max-width: 1180px;
   margin: auto;
-  padding: 32px 28px 56px;
+  padding: 28px clamp(14px, 3vw, 36px) 42px;
 }
-
-.cuaderno h1,
-.cuaderno h2,
-.cuaderno h3,
-.cuaderno p {
-  margin: 0;
-}
-
-.cuaderno h1,
-.cuaderno h2,
-.cuaderno h3 {
-  font-family: Georgia, "Times New Roman", serif;
-  font-weight: 500;
-  line-height: 1.04;
-}
-
-.cuaderno h1 {
-  font-size: clamp(64px, 10vw, 148px);
-  letter-spacing: -0.075em;
-}
-
-.cuaderno h2 {
-  font-size: clamp(29px, 4vw, 47px);
-  letter-spacing: -0.045em;
-}
-
-.cuaderno h3 {
-  font-size: 23px;
-  margin-bottom: 8px;
-}
-
-.cuaderno small,
-.cuaderno legend {
-  font: 700 11px/1.4 "Courier New", monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-}
-
-.cuaderno .portada {
-  background: var(--oscuro);
-  color: var(--papel);
-  position: relative;
-  overflow: hidden;
-  padding: clamp(26px, 5vw, 70px);
-  min-height: 320px;
+.cuaderno header {
   display: flex;
   align-items: center;
-  isolation: isolate;
-  border: 1px solid #34463a;
+  justify-content: space-between;
+  padding: 0 max(15px, calc((100vw - 1108px) / 2));
+  min-height: 54px;
+  border-bottom: 1px solid var(--line);
+  background: #10272a;
 }
-
-.cuaderno .portada::before {
-  content: "";
-  position: absolute;
-  inset: 10px;
-  border: 1px solid #9a925f70;
-  pointer-events: none;
-  z-index: 2;
+.cuaderno header nav,
+.cuaderno .marca,
+.cuaderno button,
+.cuaderno .cinta span,
+.cuaderno .ocupacion span,
+.cuaderno .claves span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
 }
-
-.cuaderno .portada .intro {
-  max-width: 52%;
-  z-index: 1;
+.cuaderno .marca {
+  font:
+    700 23px Georgia,
+    serif;
+  color: #faf3dc;
 }
-
-.cuaderno .portada small {
-  color: #dfc895;
+.cuaderno .marca svg {
+  color: var(--gold);
+}
+.cuaderno small,
+.cuaderno legend,
+.cuaderno .numero span {
   display: block;
-  margin-bottom: 12px;
+  font:
+    700 11px/1.4 Inter,
+    sans-serif;
+  letter-spacing: 0.095em;
+  text-transform: uppercase;
 }
-
-.cuaderno .intro p {
-  max-width: 355px;
-  margin-top: 18px;
-  color: #e3ddca;
-  font: italic 20px/1.35 Georgia, serif;
+.cuaderno small {
+  color: var(--mute);
 }
-
-.cuaderno .atlas {
-  position: absolute;
-  right: -1%;
-  width: 48%;
-  top: 50%;
-  transform: translateY(-50%) rotate(-12deg);
-  opacity: 0.92;
-  mask-image: linear-gradient(to right, transparent, #000 20%);
+.cuaderno h1,
+.cuaderno h2,
+.cuaderno h3 {
+  font-family: Georgia, serif;
+  line-height: 1.08;
+  font-weight: 500;
+  margin: 0;
+  text-wrap: balance;
 }
-
-.cuaderno .atlas svg {
-  display: block;
+.cuaderno button {
+  justify-content: center;
+  font:
+    600 14px/1.2 Inter,
+    sans-serif;
+  padding: 8px 13px;
+  min-height: 44px;
+  border-radius: 7px;
+  color: inherit;
+  background: transparent;
+  border: 1px solid var(--line);
+}
+.cuaderno button svg {
+  width: 18px;
+  height: 18px;
+  flex: none;
+}
+.cuaderno button:hover:enabled {
+  background: #38524e;
+}
+.cuaderno button:disabled {
+  opacity: 0.44;
+  cursor: default;
+}
+.cuaderno button:focus-visible,
+.cuaderno input:focus-visible,
+.cuaderno .grupo label:has(:focus-visible),
+.cuaderno [data-celda]:focus-visible {
+  outline: 3px solid #ecae45;
+  outline-offset: 2px;
+}
+.cuaderno button.enlace {
+  border: none;
+  font-size: 13px;
+}
+.cuaderno .portada {
+  display: grid;
+  grid-template-columns: minmax(0, 0.87fr) minmax(0, 1fr);
+  align-items: stretch;
+  margin: 8px auto;
+  max-width: 920px;
+  overflow: hidden;
+  border-radius: 15px;
+  border: 1px solid #718276;
+  box-shadow: 0 16px 70px #04171755;
+  background: #f5f1e5;
+  color: #183839;
+  color-scheme: light;
+}
+.cuaderno .cubierta {
   width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
 }
-
 .cuaderno .setup {
-  margin-top: 22px;
-  border: 1px solid var(--linea);
-  padding: clamp(20px, 3vw, 34px);
-  background: #f9f5e9;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: clamp(24px, 4vw, 53px);
+  gap: 15px;
 }
-
-.cuaderno .setup h2 {
-  font-size: 32px;
+.cuaderno .setup small {
+  color: #50726a;
 }
-
+.cuaderno .setup h1 {
+  font-size: clamp(36px, 4vw, 55px);
+  letter-spacing: -0.05em;
+  max-width: 8em;
+}
 .cuaderno .opciones {
   display: grid;
-  grid-template-columns: 1fr 1.15fr 1fr;
-  gap: 24px;
-  margin: 22px 0;
+  gap: 15px;
 }
-
-.cuaderno .opciones fieldset {
+.cuaderno fieldset {
+  min-width: 0;
+  border: 0;
   margin: 0;
   padding: 0;
-  border: 0;
-  min-width: 0;
 }
-
-.cuaderno .opciones legend {
-  margin-bottom: 9px;
+.cuaderno legend {
+  margin-bottom: 5px;
 }
-
 .cuaderno .grupo {
   display: flex;
-  gap: 3px;
+  gap: 4px;
 }
-
 .cuaderno .grupo label {
-  position: relative;
-  text-align: center;
   flex: 1;
-  background: #eae5d5;
-  border: 1px solid #c0bba9;
-  padding: 9px 3px;
+  position: relative;
+  display: grid;
+  place-items: center;
+  min-height: 43px;
+  border: 1px solid #c8c9b8;
+  background: #ebe9dc;
+  border-radius: 5px;
   cursor: pointer;
   font-size: 14px;
 }
-
 .cuaderno .grupo input {
   position: absolute;
   opacity: 0;
 }
-
 .cuaderno .grupo label:has(:checked) {
-  background: var(--tinta);
-  color: #fff9e6;
-  border-color: var(--tinta);
+  background: #254c46;
+  border-color: #254c46;
+  color: white;
+  font-weight: 700;
 }
-
-.cuaderno button:focus-visible,
-.cuaderno select:focus-visible,
-.cuaderno .grupo label:has(:focus-visible),
-.cuaderno [data-celda]:focus-visible {
-  outline: 3px solid #b65b25;
-  outline-offset: 2px;
-}
-
 .cuaderno .numero {
   display: flex;
   align-items: center;
   gap: 12px;
-  margin-top: 16px;
 }
-
-.cuaderno .numero span {
-  font: 700 11px/1.4 "Courier New", monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.13em;
-}
-
 .cuaderno .numero input {
-  width: 7.5rem;
+  color: #203b39;
   background: #fffdf6;
-  border: 1px solid #c0bba9;
-  padding: 8px 10px;
-  font: 600 16px "Courier New", monospace;
-  color: var(--tinta);
+  border: 1px solid #adbaab;
+  border-radius: 4px;
+  padding: 7px 10px;
+  width: 7em;
+  font-size: 16px;
 }
-
-.cuaderno .nota.aviso {
-  color: #8a341c;
+.cuaderno .nota {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--mute);
 }
-
-.cuaderno .primario,
-.cuaderno .secundario,
-.cuaderno .pildora {
-  border: 1px solid var(--tinta);
-  border-radius: 3px;
-  padding: 10px 15px;
-  font-weight: 650;
-  font-size: 14px;
+.cuaderno .setup .nota {
+  color: #566a60;
+  margin: -8px 0 0;
 }
-
-.cuaderno .primario {
-  background: var(--tinta);
-  color: #fffbe9;
+.cuaderno .setup .aviso {
+  color: #913922;
 }
-
-.cuaderno .primario:hover {
-  background: #345643;
-}
-
-.cuaderno .secundario,
-.cuaderno .pildora {
-  background: #faf6e9;
-}
-
-.cuaderno .secundario:hover,
-.cuaderno .pildora:hover {
-  background: #e8e1cd;
-}
-
-.cuaderno button:disabled {
-  opacity: 0.42;
-  cursor: default;
-}
-
 .cuaderno .pie-setup {
   display: flex;
-  align-items: center;
-  gap: 10px;
   flex-wrap: wrap;
+  gap: 6px;
 }
-
+.cuaderno button.primario {
+  color: #162e2c;
+  border-color: #ebc575;
+  background: var(--gold);
+}
+.cuaderno button.primario:hover:enabled {
+  background: #ffda8c;
+}
+.cuaderno .setup .primario {
+  color: white;
+  background: #234b45;
+  border-color: #234b45;
+  flex: 1;
+}
+.cuaderno .setup .primario:hover:enabled {
+  background: #356458;
+}
 .cuaderno .cabecera {
   display: flex;
-  align-items: end;
   justify-content: space-between;
+  align-items: baseline;
   gap: 10px;
-  margin-bottom: 18px;
+  margin-bottom: 13px;
 }
-
-.cuaderno .cabecera small,
-.cuaderno .carta small {
-  color: #687057;
+.cuaderno .cabecera h1 {
+  font-size: clamp(24px, 3.8vw, 42px);
+  letter-spacing: -0.045em;
 }
-
-.cuaderno .cabecera h2 {
-  margin-top: 4px;
-}
-
-.cuaderno .cinta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 5px 13px;
-  border-top: 1px solid var(--linea);
-  padding: 10px 0;
-}
-
-.cuaderno .jug {
-  font-size: 13px;
-  white-space: nowrap;
-}
-
-.cuaderno .jug.activo {
-  font-weight: 750;
-  text-decoration: underline;
-  text-underline-offset: 3px;
-}
-
-.cuaderno .muestra {
-  display: inline-grid;
-  place-items: center;
-  width: 18px;
-  height: 18px;
-  border-radius: 100%;
-  color: white;
-  font: bold 11px system-ui;
-  margin-right: 4px;
-}
-
 .cuaderno .tablero {
   display: grid;
-  grid-template-columns: minmax(0, 1.56fr) minmax(280px, 1fr);
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 0.47fr);
   gap: 18px;
   align-items: start;
 }
-
 .cuaderno .tapete {
-  padding: 12px 12px 10px;
-  background:
-    radial-gradient(ellipse at 50% 30%, #242424, #0c0c0c 72%);
-  border: 1px solid #2c2c2c;
-  box-shadow: inset 0 0 36px #000;
+  min-width: 0;
+  padding: 10px;
+  border-radius: 12px;
+  background: #142224;
+  border: 1px solid var(--line);
 }
-
+.cuaderno .marco {
+  overflow: auto;
+  overscroll-behavior: contain;
+}
 .cuaderno .mapa {
-  display: block;
   width: 100%;
+  display: block;
   height: auto;
 }
-
-.cuaderno .num {
-  font: 800 8px system-ui;
-  fill: #fffaf2;
-  stroke: none;
+.cuaderno .marco.zoom .mapa {
+  width: max(145%, 760px);
 }
-
-.cuaderno .coord {
-  font: 700 7.5px system-ui;
-  fill: #2a241c;
-  paint-order: stroke;
-  stroke: #fffaf0;
-  stroke-width: 2px;
-  opacity: 0.72;
-}
-
-.cuaderno .token {
-  font: 800 9px system-ui;
-  stroke: none;
-  fill: #fffef8;
-}
-
 .cuaderno .mapa [data-celda] {
   cursor: pointer;
 }
-
 .cuaderno .mapa [data-celda]:hover > polygon:first-of-type {
-  stroke: #fff8e8;
-  stroke-width: 3;
+  stroke: white;
+  stroke-width: 2.5px;
 }
-
-.cuaderno .leyenda {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px 12px;
-  margin: 10px 2px 0;
-  padding: 0;
-  list-style: none;
-  color: #efe6d2;
-  font-size: 12px;
+.cuaderno .coord,
+.cuaderno .num,
+.cuaderno .token {
+  font:
+    700 7px Inter,
+    sans-serif;
+  fill: #1c3032;
+  stroke: #faf7e6;
+  stroke-width: 1.8px;
+  paint-order: stroke;
+  stroke-linejoin: round;
+  pointer-events: none;
 }
-
-.cuaderno .leyenda i {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  margin-right: 5px;
-  border-radius: 2px;
-  vertical-align: -1px;
-  border: 1px solid #0006;
+.cuaderno .token {
+  font-size: 7.5px;
+  fill: white;
+  stroke: #21383b;
+  stroke-width: 1.5px;
 }
-
-.cuaderno .leyenda .piedra {
-  background: #f3efe6;
-  border-radius: 100%;
-  box-shadow: inset 0 0 0 3px #5a2d88;
+.cuaderno .num {
+  font-size: 7px;
+  fill: white;
+  stroke: #374c45;
+  stroke-width: 2px;
 }
-
-.cuaderno .leyenda .casa {
-  background: #6a3b20;
-  clip-path: polygon(50% 0, 100% 38%, 100% 100%, 0 100%, 0 38%);
-}
-
-.cuaderno .leyenda .oso {
-  background: transparent;
-  border: 2px dashed #f6f1e6;
-}
-
-.cuaderno .leyenda .puma {
-  background: transparent;
-  border: 3px solid #e10600;
-}
-
-.cuaderno .herramientas,
-.cuaderno .acciones {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
-}
-
 .cuaderno .herramientas {
-  margin-top: 9px;
+  display: flex;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 6px;
 }
-
-.cuaderno .pildora {
+.cuaderno .herramientas button {
   font-size: 12px;
-  padding: 6px 9px;
 }
-
-.cuaderno .marco {
-  overflow: auto;
+.cuaderno .herramientas [aria-pressed="true"] {
+  border-color: var(--gold);
+  color: var(--gold);
 }
-
-.cuaderno .marco.zoom .mapa {
-  min-width: 720px;
-}
-
 .cuaderno .panel {
   display: grid;
-  gap: 12px;
+  gap: 10px;
+  min-width: 0;
+  position: sticky;
+  top: 10px;
 }
-
+.cuaderno .carta,
+.cuaderno .turno {
+  padding: 14px 16px;
+  border-radius: 8px;
+}
 .cuaderno .carta {
-  border: 1px solid var(--linea);
-  background: #fbf6e8;
-  padding: 18px;
+  color: #1c3833;
+  background: #f5f1df;
+  border-left: 5px solid #bca16b;
 }
-
+.cuaderno .carta small {
+  color: #526a5c;
+}
 .cuaderno .carta.negra {
-  background: #283531;
-  color: #fff4db;
-  border: 3px double #a49d88;
+  color: #faf4db;
+  background: #202526;
+  border: 1px solid #aaa78f;
+  border-left: 5px solid #ac9d74;
 }
-
 .cuaderno .carta.negra small {
   color: #c5c6ac;
 }
-
 .cuaderno .pista {
-  font: 23px/1.17 Georgia, serif;
-  margin-top: 6px;
+  font:
+    22px/1.16 Georgia,
+    serif;
+  margin: 4px 0 0;
 }
-
-.cuaderno .mensaje {
-  font: 22px/1.15 Georgia, serif;
-  margin: 5px 0 12px;
+.cuaderno .turno {
+  background: #1c393a;
+  border: 1px solid var(--line);
 }
-
+.cuaderno .turno h2 {
+  font-size: 24px;
+  margin: 8px 0;
+}
+.cuaderno .turno > small {
+  color: var(--gold);
+}
 .cuaderno .detalle {
-  font-size: 13px;
-  border-top: 1px solid var(--linea);
-  margin: 10px 0;
-  padding-top: 9px;
+  font-size: 16px;
+  margin: 5px 0;
 }
-
-.cuaderno .acciones select {
+.cuaderno .preguntas {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 5px;
+}
+.cuaderno .preguntas small {
+  grid-column: 1/-1;
+  margin: 4px 0 0;
+}
+.cuaderno .preguntas button {
+  background: #284647;
+  padding: 6px;
+  justify-content: start;
+}
+.cuaderno .preguntas button svg,
+.cuaderno .primario svg:has(.token) {
+  width: 25px;
+  height: 25px;
+}
+.cuaderno .ancho {
   width: 100%;
-  background: #fffaf0;
-  border: 1px solid var(--linea);
-  padding: 8px;
+  margin-top: 7px;
 }
-
-.cuaderno .acciones button {
-  flex: 1;
+.cuaderno .cinta,
+.cuaderno .ocupacion,
+.cuaderno .claves {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 11px;
+  font-size: 12px;
 }
-
-.cuaderno .registro {
-  margin-top: 16px;
-  border-top: 1px solid var(--linea);
-  padding-top: 10px;
+.cuaderno .cinta span,
+.cuaderno .ocupacion span {
+  gap: 3px;
 }
-
-.cuaderno .registro summary {
-  cursor: pointer;
-  font-weight: 650;
+.cuaderno .cinta [aria-current] {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
-
-.cuaderno .registro ol {
-  padding-left: 24px;
-  max-height: 200px;
-  overflow: auto;
-  font-size: 13px;
+.cuaderno .resumen {
+  color: var(--mute);
+  margin: 0;
+  font-size: 12px;
 }
-
-.cuaderno .fin li {
-  margin-top: 6px;
-}
-
 .cuaderno dialog {
-  border: 1px solid var(--linea);
-  border-radius: 5px;
+  position: fixed;
+  inset: 0;
+  margin: auto;
+  width: min(460px, 94vw);
+  max-height: 82svh;
+  overflow: auto;
+  color: #1a3736;
+  background: #f7f3e7;
+  color-scheme: light;
   padding: 0;
-  background: #faf5e8;
-  color: var(--tinta);
-  max-height: 84svh;
-  width: min(560px, 92vw);
+  border: 1px solid #73877b;
+  border-radius: 10px;
 }
-
 .cuaderno dialog::backdrop {
-  background: #15281ed0;
+  background: #0c2024bb;
 }
-
 .cuaderno .dialogo {
-  padding: 26px;
+  padding: 21px;
 }
-
 .cuaderno .dialogo h2 {
-  margin: 8px 0 16px;
+  font-size: 29px;
+  margin: 7px 0 15px;
 }
-
 .cuaderno .dialogo h3 {
-  margin-top: 20px;
+  font-size: 20px;
+  margin: 14px 0 6px;
 }
-
 .cuaderno .dialogo p,
 .cuaderno .dialogo ul {
-  margin: 10px 0;
+  margin: 7px 0;
 }
-
 .cuaderno .cerrar {
   float: right;
-  border: 0;
-  background: none;
-  font-size: 28px;
+  font-size: 24px;
+  width: 44px;
 }
-
+.cuaderno .claves {
+  text-transform: capitalize;
+  margin: 6px 0;
+}
+.cuaderno .claves i {
+  width: 12px;
+  height: 12px;
+  border-radius: 2px;
+}
 .cuaderno .credito {
   font-size: 12px;
-  color: #696d60;
 }
-
-.cuaderno .resumen {
-  font: italic 15px Georgia, serif;
+.cuaderno .diario li,
+.cuaderno .fin li {
+  padding: 4px 0;
+  border-bottom: 1px solid #74877755;
 }
-
-.cuaderno .panel .nota {
-  margin-top: 4px;
-}
-
-@media (min-width: 1100px) {
-  .cuaderno .tapete {
-    padding: 16px;
+@media (max-width: 760px) {
+  .cuaderno main {
+    padding: 12px 9px 22px;
+  }
+  .cuaderno header {
+    min-height: 45px;
+  }
+  .cuaderno button.enlace {
+    padding: 5px 7px;
   }
   .cuaderno .tablero {
-    grid-template-columns: 1.45fr 1fr;
+    grid-template-columns: 1fr;
+    gap: 7px;
   }
   .cuaderno .panel {
-    position: sticky;
-    top: 10px;
-  }
-}
-
-@media (max-width: 760px) {
-  .cuaderno header {
-    height: 52px;
-  }
-  .cuaderno main {
-    padding: 16px 12px 30px;
-  }
-  .cuaderno .portada {
-    min-height: 205px;
-  }
-  .cuaderno .intro p {
-    font-size: 16px;
-  }
-  .cuaderno .opciones {
-    grid-template-columns: 1fr;
-    gap: 14px;
-    margin: 16px 0;
-  }
-  .cuaderno .tablero {
-    grid-template-columns: 1fr;
-    gap: 10px;
+    position: static;
+    gap: 7px;
   }
   .cuaderno .tapete {
     padding: 4px;
   }
-  .cuaderno .cabecera {
-    align-items: center;
-    margin-bottom: 9px;
-  }
-  .cuaderno .cabecera h2 {
-    font-size: 30px;
-  }
-  .cuaderno .carta {
-    padding: 13px;
-  }
-  .cuaderno .portada .intro {
-    max-width: 68%;
-  }
-  .cuaderno .atlas {
-    right: -15%;
-    width: 62%;
-  }
-  .cuaderno .cinta {
-    padding: 6px 0;
-  }
   .cuaderno .herramientas {
-    margin: 5px;
+    margin-top: 0;
   }
-  .cuaderno .panel .pista {
-    font-size: 21px;
+  .cuaderno .carta,
+  .cuaderno .turno {
+    padding: 9px 12px;
+  }
+  .cuaderno .pista {
+    font-size: 19px;
+  }
+  .cuaderno .cabecera {
+    margin-bottom: 7px;
+  }
+  .cuaderno .preguntas {
+    grid-template-columns: repeat(auto-fit, minmax(65px, 1fr));
+  }
+  .cuaderno .preguntas button {
+    justify-content: center;
+    gap: 1px;
+    font-size: 12px;
+  }
+  .cuaderno .portada {
+    max-width: 580px;
+    grid-template-columns: 36% 1fr;
+    column-gap: 18px;
+    padding: 18px;
+    align-items: center;
+    margin: 0 auto;
+  }
+  .cuaderno .cubierta {
+    grid-column: 1;
+    grid-row: 1 / 3;
+    align-self: stretch;
+    border-radius: 3px;
+    height: auto;
+  }
+  .cuaderno .setup {
+    display: contents;
+  }
+  .cuaderno .setup > small {
+    grid-column: 2;
+    align-self: end;
+    font-size: 10px;
+  }
+  .cuaderno .setup h1 {
+    grid-column: 2;
+    align-self: start;
+    font-size: clamp(30px, 7vw, 44px);
+    padding-top: 6px;
+  }
+  .cuaderno .setup > :nth-child(n + 3) {
+    grid-column: 1 / -1;
+  }
+  .cuaderno .opciones {
+    margin: 18px 0 14px;
+    gap: 10px;
+  }
+  .cuaderno .setup .nota {
+    margin: 5px 0 0;
+  }
+  .cuaderno .pie-setup {
+    margin-top: 14px;
   }
 }

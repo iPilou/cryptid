@@ -1,62 +1,106 @@
 // @ts-nocheck
-import {coordenada, terrenos, colores} from "./mapa.js";
-import {nombres} from "./motor.js";
-export const tintas = ["#b55248","#3d5cb5","#c4892a","#8a4d86","#2a7f7c"];
-const fondos = {F:"#3e9a46",A:"#5aaee0",M:"#c8ccd1",P:"#6a3a88",D:"#efc53a"};
+import { coordenada, terrenos, colores } from "./mapa.js";
+import { nombres } from "./motor.js";
 
-function puntos(r) {
-  return Array.from({length:6},(_,k)=>{
-    const a=k*Math.PI/3;
-    return (r*Math.cos(a)).toFixed(2)+","+(r*Math.sin(a)).toFixed(2);
+export const tintas = ["#d94c37", "#279dd2", "#ee9628", "#9553b4", "#109b84"];
+export const fondos = { F: "#39ab64", A: "#49b8ee", M: "#c5c6c6", P: "#4b3263", D: "#ffda49" };
+
+function hexagono(radio) {
+  return Array.from({ length: 6 }, (_, i) => {
+    const angulo = (i * Math.PI) / 3;
+    return [radio * Math.cos(angulo), radio * Math.sin(angulo)].map((n) => n.toFixed(2)).join(",");
   }).join(" ");
 }
 
-function marca(tipo, color) {
-  if (tipo==="menhir") {
-    return `<polygon points="-5,-2 -2,-5 2,-5 5,-2 5,2 2,5 -2,5 -5,2" fill="${color}" stroke="#241c16" stroke-width="1.1"/>`;
+const hex = hexagono(28);
+const interior = hexagono(24.6);
+// Motivos pequeños, con facetas y siluetas distintas incluso sin el color de fondo.
+const motivos = `
+  <g id="arbol"><ellipse cx="1" cy="3" rx="3.6" ry="1.3" fill="#17623d"/><path d="M0-6 -3.4 2 .3 3 3.2 1Z" fill="#1e7144"/><path d="M0-6 .3 3 3.2 1Z" fill="#124b35"/></g>
+  <g id="terreno-F"><use href="#arbol" x="-10" y="-3"/><use href="#arbol" x="0" y="-6"/><use href="#arbol" x="9" y="-2"/><use href="#arbol" x="-5" y="3"/><use href="#arbol" x="4" y="5"/></g>
+  <g id="terreno-M"><path d="m-15 6 8-12 9 10 5-15 10 15-10 3Z" fill="#939a9a"/><path d="m-14 6 8-15 7 12-7 5Z" fill="#677a7c"/><path d="m-6-9 7 12-7 5Z" fill="#475c61"/><path d="m-10-2 4-7 4 7-4-2Z" fill="#f3f4e9"/><path d="m-1 6 8-17 9 17-9 3Z" fill="#718185"/><path d="m7-11 9 17-9 3Z" fill="#526368"/><path d="m3-3 4-8 4 8-4-2Z" fill="#fffdf3"/></g>
+  <g id="terreno-D"><path d="m-14 6 5-4 5 3-4 3Z" fill="#e8b337"/><path d="m-3 4 3-10 4-1 3 10-5 3Z" fill="#ecad32"/><path d="M0-6 4-7 7 3 2 6Z" fill="#d58b23"/><path d="m9 6 1-3m2 3 2-2m-26-5 1-2" stroke="#828847" stroke-width="1.3"/></g>
+  <g id="terreno-A" fill="none" stroke="#bcecf7" stroke-width="1.25" stroke-linecap="round"><path d="M-14 0q3 2 7 0m3-5q3 1.8 7 0m0 11q4 2 8-1"/></g>
+  <g id="terreno-P"><path d="m-12 4 5-3 5 3-6 2Zm13-5 5-3 7 3-5 2Z" fill="#776078"/><g stroke="#c3a246" stroke-width="1.1"><path d="m-8 3-1-8m2 8 2-6m12 2-1-7m2 7 2-5"/></g><path d="m-10-6 2 3m13-5 2 3" stroke="#d79759" stroke-width="2"/></g>`;
+
+export function pieza(tipo, color, numero) {
+  const contorno = 'stroke="#172b30" stroke-width=".95" stroke-linejoin="round"';
+  let forma;
+  if (tipo === "disco") {
+    forma = `<path d="M-8-2v4a8 3.8 0 0 0 16 0v-4Z" fill="${color}" ${contorno}/><path d="M-8-2v4a8 3.8 0 0 0 16 0v-4Z" fill="#000" opacity=".23"/><ellipse cy="-2" rx="8" ry="4.6" fill="${color}" ${contorno}/>`;
+  } else if (tipo === "cubo") {
+    forma = `<path d="m-7-4 7-3 7 3v9L0 8l-7-3Z" fill="${color}" ${contorno}/><path d="m-7-4 7 3 7-3-7-3Z" fill="#fff" opacity=".28"/><path d="M0-1 7-4v9L0 8Z" fill="#000" opacity=".25"/>`;
+  } else if (tipo === "menhir") {
+    forma = `<path d="m-6-8 3-3h6l3 3v15l-4 3h-5l-3-3Z" fill="${color}" ${contorno}/><path d="m-6-8 3-3h6l3 3-3 3h-6Z" fill="#fff" opacity=".42"/><path d="m3-5 3-3v15l-3 3Z" fill="#000" opacity=".28"/>`;
+  } else {
+    forma = `<path d="M-8 7 0-12 9 6 2 10Z" fill="${color}" ${contorno}/><path d="m0-12 9 18-7 4Z" fill="#000" opacity=".25"/><path d="m-8 7 8-19 2 22Z" fill="#fff" opacity=".12"/>`;
   }
-  return `<path d="M0-6 6 5H-6Z" fill="${color}" stroke="#241c16" stroke-width="1.1"/>`;
+  return numero == null
+    ? forma
+    : forma +
+        `<text class="token" y="${tipo === "disco" ? 0.6 : 4.3}" text-anchor="middle">${numero}</text>`;
 }
 
 export function describir(c) {
-  const partes = [coordenada(c.i),terrenos[c.terreno]];
-  if (c.animal) partes.push("territorio de "+c.animal);
-  if (c.estructura) partes.push(c.estructura.tipo+" de color "+c.estructura.color);
+  const partes = [coordenada(c.i), terrenos[c.terreno]];
+  if (c.animal) partes.push("territorio de " + c.animal);
+  if (c.estructura) partes.push(c.estructura.tipo + " " + c.estructura.color);
   return partes.join(" · ");
 }
 
-export function dibujar(mapa, {fichas,seleccion=-1,posibles,mini=false}={}) {
-  const r = 28, h = Math.sqrt(3)*r;
-  const contenido = mapa.map(c=>{
-    const f=fichas?.[c.i] || [];
-    const x=r+1.5*r*(c.i%12)+4, y=h*(0.5+Math.floor(c.i/12)+(c.i%2)*0.5)+4;
-    let interior = `<polygon points="${puntos(r)}" fill="${fondos[c.terreno]}" stroke="#161410" stroke-width="1.2"/>`;
-    if (c.animal === "oso") {
-      interior += `<polygon points="${puntos(r-2.1)}" fill="none" stroke="#f7f4ee" stroke-width="5.2"/>`;
-      interior += `<polygon points="${puntos(r-2.1)}" fill="none" stroke="#1a140e" stroke-width="3.4" stroke-dasharray="7 4"/>`;
-    } else if (c.animal === "puma") {
-      interior += `<polygon points="${puntos(r-2.1)}" fill="none" stroke="#e10600" stroke-width="4.4"/>`;
-    }
-    if (c.estructura) interior += marca(c.estructura.tipo, colores[c.estructura.color]);
-    if (c.esquina) {
-      interior += `<g transform="translate(-12,-11)"><circle r="6.2" fill="#16120e" stroke="#f6f1e4" stroke-width="1"/><text class="num" y="2.6" text-anchor="middle">${c.loseta}</text></g>`;
-    }
-    if (!mini) {
-      interior += `<text class="coord" y="18" text-anchor="middle">${coordenada(c.i)}</text>`;
-      f.forEach(({jugador,si},k)=>{
-        const dx=(k-(f.length-1)/2)*15;
-        const tinta=tintas[jugador];
-        const cuerpo=si
-          ? `<circle r="6.2" fill="${tinta}" stroke="#fffaf0" stroke-width="1.4"/>`
-          : `<rect x="-5.4" y="-5.4" width="10.8" height="10.8" rx="1.2" fill="${tinta}" stroke="#fffaf0" stroke-width="1.3"/>`;
-        interior += `<g transform="translate(${dx},-10)">${cuerpo}<text class="token" y="3" text-anchor="middle">${jugador+1}</text></g>`;
-      });
-    }
-    if (posibles && !posibles[c.i]) interior += `<polygon points="${puntos(r-.6)}" fill="#141210" opacity=".38"/>`;
-    if (c.i===seleccion) interior += `<polygon points="${puntos(r-1.6)}" fill="none" stroke="#fffaf2" stroke-width="3.2"/>`;
-    const etiqueta = [describir(c),...f.map(v=>nombres[v.jugador]+" "+(v.si?"disco":"cubo"))].join(", ");
-    const control = mini?"":`role="button" tabindex="${c.i===Math.max(0,seleccion)?0:-1}" data-celda="${c.i}" aria-label="${etiqueta}"`;
-    return `<g transform="translate(${x.toFixed(1)},${y.toFixed(1)})" ${control}><title>${etiqueta}</title>${interior}</g>`;
-  }).join("");
-  return `<svg class="mapa" viewBox="0 0 526 472" aria-label="Mapa hexagonal de la expedición" role="${mini?"img":"group"}" xmlns="http://www.w3.org/2000/svg">${contenido}</svg>`;
+function colocar(x, y, escala, dibujo) {
+  return `<g transform="translate(${x} ${y}) scale(${escala})">${dibujo}</g>`;
+}
+
+function ocupantes(celda, fichas) {
+  const piezas = [];
+  if (celda.estructura) piezas.push(pieza(celda.estructura.tipo, colores[celda.estructura.color]));
+  fichas.forEach((f) =>
+    piezas.push(pieza(f.si ? "disco" : "cubo", tintas[f.jugador], f.jugador + 1)),
+  );
+  // Una o dos filas siempre quedan dentro del hexágono, incluso con cinco jugadores y una estructura.
+  const dosFilas = piezas.length > 3;
+  const escala = piezas.length < 3 ? 1.06 : 0.82;
+  return piezas
+    .map((p, i) => {
+      const fila = dosFilas && i >= 3 ? 1 : 0;
+      const cantidad = dosFilas ? (fila ? piezas.length - 3 : 3) : piezas.length;
+      return colocar(
+        ((i % 3) - (cantidad - 1) / 2) * (escala * 17),
+        dosFilas ? -7 + fila * 15 : 0,
+        escala,
+        p,
+      );
+    })
+    .join("");
+}
+
+export function dibujar(mapa, { fichas, seleccion = -1, posibles } = {}) {
+  const h = Math.sqrt(3) * 28;
+  const contenido = mapa
+    .map((c) => {
+      const f = fichas?.[c.i] || [];
+      const x = 32 + 42 * (c.i % 12);
+      const y = h * (0.5 + Math.floor(c.i / 12) + (c.i % 2) * 0.5) + 4;
+      const ocupado = c.estructura || f.length;
+      const esOso = c.animal === "oso";
+      const animal = c.animal
+        ? `<polygon points="${interior}" fill="none" stroke="#fff4dd" stroke-width="3"/><polygon points="${interior}" fill="none" stroke="${esOso ? "#272531" : "#d82a34"}" stroke-width="2.1" ${esOso ? 'stroke-dasharray="5 3"' : ""}/>`
+        : "";
+      const etiqueta = [
+        describir(c),
+        ...f.map((v) => nombres[v.jugador] + " " + (v.si ? "disco" : "cubo")),
+      ].join(", ");
+      const elegida = c.i === seleccion;
+      return `<g transform="translate(${x} ${y.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" aria-pressed="${elegida}" aria-label="${etiqueta}">
+      <title>${etiqueta}</title><polygon points="${hex}" fill="${fondos[c.terreno]}" stroke="#f9f4de" stroke-width="1.35"/>
+      ${ocupado ? "" : `<use href="#terreno-${c.terreno}" transform="translate(${(c.i % 3) * 1.3 - 1.3} -2)"/>`}
+      ${animal}${posibles && !posibles[c.i] ? `<polygon points="${hex}" fill="#11242b" opacity=".53"/>` : ""}
+      ${elegida ? `<polygon points="${hexagono(26.4)}" fill="none" stroke="#15272b" stroke-width="3.5"/><polygon points="${hexagono(26.4)}" fill="none" stroke="white" stroke-width="1.7"/>` : ""}
+      ${ocupantes(c, f)}
+      ${c.esquina ? `<text class="num" x="-9" y="-13" text-anchor="middle">${c.loseta}</text>` : ""}
+      <text class="coord" y="20" text-anchor="middle">${coordenada(c.i)}</text></g>`;
+    })
+    .join("");
+  return `<svg class="mapa" viewBox="0 0 526 470" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs>${motivos}</defs>${contenido}</svg>`;
 }
