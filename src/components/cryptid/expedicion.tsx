@@ -114,7 +114,7 @@ function Opcion({
 }: {
   titulo: string;
   nombre: string;
-  pares: readonly (readonly [string, string])[];
+  pares: readonly (readonly [string, string, string?])[];
   valor: string;
   onChange: (valor: string) => void;
 }) {
@@ -122,7 +122,7 @@ function Opcion({
     <fieldset>
       <legend>{titulo}</legend>
       <div className="grupo">
-        {pares.map(([id, etiqueta]) => (
+        {pares.map(([id, etiqueta, detalle]) => (
           <label key={id}>
             <input
               type="radio"
@@ -132,6 +132,7 @@ function Opcion({
               onChange={() => onChange(id)}
             />
             {etiqueta}
+            {detalle ? <span className="detalle">{detalle}</span> : null}
           </label>
         ))}
       </div>
@@ -383,8 +384,8 @@ export function Expedicion() {
                     titulo="Tarjetas"
                     nombre="tarjetas"
                     pares={[
-                      ["blancas", "Blancas"],
-                      ["negras", "Negras"],
+                      ["blancas", "Blancas", "estándar"],
+                      ["negras", "Negras", "avanzadas"],
                     ]}
                     valor={tarjetas}
                     onChange={setTarjetas}

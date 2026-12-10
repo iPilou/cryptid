@@ -215,6 +215,21 @@
   color: white;
   font-weight: 700;
 }
+.cuaderno .grupo label:has(.detalle) {
+  min-height: 56px;
+  line-height: 1.15;
+}
+.cuaderno .grupo .detalle {
+  display: block;
+  font: 600 11px/1.2 Inter, sans-serif;
+  letter-spacing: 0.02em;
+  text-transform: none;
+  color: #5d7268;
+}
+.cuaderno .grupo label:has(:checked) .detalle {
+  color: #d7e6de;
+  font-weight: 600;
+}
 .cuaderno .numero {
   display: flex;
   align-items: center;

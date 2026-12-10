@@ -463,7 +463,12 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               <fieldset>
                 <legend>Tarjetas</legend>
                 <div className="grupo">
-                  {["blancas", "negras"].map((t) => (
+                  {(
+                    [
+                      ["blancas", "Blancas", "estándar"],
+                      ["negras", "Negras", "avanzadas"],
+                    ] as const
+                  ).map(([t, etiqueta, detalle]) => (
                     <label key={t}>
                       <input
                         type="radio"
@@ -471,7 +476,8 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
                         checked={t === tarjetas}
                         onChange={() => setTarjetas(t)}
                       />
-                      {t}
+                      {etiqueta}
+                      <span className="detalle">{detalle}</span>
                     </label>
                   ))}
                 </div>
