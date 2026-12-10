@@ -249,6 +249,7 @@ type MesaPublica = {
   fecha?: string;
   ganador?: string;
   ganadorMaquina?: boolean;
+  solitaria?: boolean;
 };
 let cacheDirectorio: { hasta: number; mesas: MesaPublica[] } | null = null;
 export async function listarMesas() {
@@ -286,6 +287,7 @@ export async function listarMesas() {
         ganadorMaquina: Boolean(ganoMaquina),
         libre: Boolean(doc.partida.libre),
         espectadores: Boolean(doc.partida.espectadores),
+        solitaria: doc.fichas.length <= 1,
       });
   };
   if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -520,6 +522,46 @@ export async function cerrarMesa(codigoEntrada: string, ficha: string) {
   await archivar(codigo, doc);
   await eliminarMesa(codigo, doc);
   return { cerrada: true };
+}
+
+export async function disolverMesa(id: string) {
+  if (!id) fallo("No está esa mesa.");
+  const encontrada = await localizar(id);
+  if (!encontrada) return { borrada: true };
+  const { codigo, doc } = encontrada;
+  if (codigo.startsWith("historiadepartidas-") || doc.partida.fase === "fin")
+    fallo("Esa partida ya está en el historial.");
+  if (iniciada(doc) && doc.fichas.length > 1)
+    fallo("Hay más gente sentada. No se puede borrar.");
+  await eliminarMesa(codigo, doc);
+  return { borrada: true };
+}
+
+async function localizar(id: string) {
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    let cursor: string | undefined;
+    do {
+      const pagina = await list({ prefix: "mesas/", cursor, limit: 16 });
+      for (const b of pagina.blobs) {
+        if (!b.pathname.endsWith(".json")) continue;
+        const codigo = b.pathname.slice(6, -5);
+        const doc = await leerMesa(codigo);
+        if (doc && idPublico(codigo, doc) === id) return { codigo, doc };
+      }
+      cursor = pagina.hasMore ? pagina.cursor : undefined;
+    } while (cursor);
+  } else {
+    const sql = await getSql();
+    await ensure(sql);
+    const registros = await sql.query<{ codigo: string; secreto: string }>(
+      "SELECT codigo,secreto FROM cryptid_mesas",
+    );
+    for (const r of registros) {
+      const doc = await leerMesa(r.codigo);
+      if (doc && idPublico(r.codigo, doc) === id) return { codigo: r.codigo, doc };
+    }
+  }
+  return null;
 }
 export async function iniciarMesa(codigoEntrada: string, ficha: string) {
   const codigo = codigoMesa(codigoEntrada),

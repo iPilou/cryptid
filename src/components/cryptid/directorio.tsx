@@ -8,6 +8,7 @@ type Mesa = {
   estado: string;
   libre: boolean;
   espectadores: boolean;
+  solitaria?: boolean;
   fecha?: string;
   ganador?: string;
   ganadorMaquina?: boolean;
@@ -25,6 +26,28 @@ function asientoPropio(id: string) {
 export function Directorio() {
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [estado, setEstado] = useState("Consultando mesas…");
+  const [error, setError] = useState("");
+  async function borrar(mesa: Mesa) {
+    if (!window.confirm(`¿Borrar «${mesa.nombre}»?`)) return;
+    setError("");
+    try {
+      const respuesta = await fetch("/api/mesa", {
+        method: "POST",
+        headers: { "content-type": "application/json" },
+        body: JSON.stringify({ op: "disolver", id: mesa.id }),
+      });
+      const dato = await respuesta.json();
+      if (!respuesta.ok) throw new Error(dato.error || "No se pudo borrar.");
+      try {
+        localStorage.removeItem("cryptid.mesa.amigos." + mesa.id);
+      } catch {
+        /* almacenamiento no disponible */
+      }
+      setMesas((lista) => lista.filter((m) => m.id !== mesa.id));
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "No se pudo borrar.");
+    }
+  }
   useEffect(() => {
     const control = new AbortController();
     async function listar() {
@@ -64,6 +87,7 @@ export function Directorio() {
     <section className="directorio" aria-label="Mesas multijugador">
       <h2>Mesas multijugador</h2>
       {estado && <p role="status">{estado}</p>}
+      {error && <p role="alert">{error}</p>}
       {mesas
         .filter((m) => m.estado !== "Terminada")
         .map((m) => (
@@ -90,6 +114,11 @@ export function Directorio() {
               )}
               {m.estado === "En curso" && m.espectadores && (
                 <a href={`?sala=${m.id}&libre=${+m.libre}&ver=1`}>Ver partida</a>
+              )}
+              {(m.estado === "Esperando jugadores" || m.solitaria) && (
+                <button type="button" onClick={() => borrar(m)}>
+                  Borrar
+                </button>
               )}
             </div>
           </div>
