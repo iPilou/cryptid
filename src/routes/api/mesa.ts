@@ -48,7 +48,7 @@ const handle = ({ request }: { request: Request }) => {
     if (body.op === "estado") return estadoMesa(body.codigo, body.ficha);
     if (body.op === "salir") return salirMesa(body.codigo, body.ficha);
     if (body.op === "cerrar") return cerrarMesa(body.codigo, body.ficha);
-    if (body.op === "disolver") return disolverMesa(body.id);
+    if (body.op === "disolver") return disolverMesa(body.id, body.ficha);
     if (body.op === "iniciar") return iniciarMesa(body.codigo, body.ficha);
     if (body.op === "completar") return completarMesa(body);
     if (body.op === "observar") return observarMesa(body.id, body.codigo);

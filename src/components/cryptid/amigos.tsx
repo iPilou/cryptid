@@ -186,19 +186,19 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
     setAviso("");
     try {
       if (crear) {
-        ocupar(
-          await pedir("/api/mesa", {
-            op: "abrir",
-            libre,
-            espectadores: acepta,
-            nombre,
-            codigo,
-            jugador,
-            plazas: Number(plazas),
-            avanzada: tarjetas === "negras",
-            escenario: numero ? Number(numero) : undefined,
-          }),
-        );
+        const nueva = await pedir("/api/mesa", {
+          op: "abrir",
+          libre,
+          espectadores: acepta,
+          nombre,
+          codigo,
+          jugador,
+          plazas: Number(plazas),
+          avanzada: tarjetas === "negras",
+          escenario: numero ? Number(numero) : undefined,
+        });
+        ocupar(nueva);
+        if (nueva.ficha) localStorage.setItem("cryptid.mesa.dueno." + nueva.id, nueva.ficha);
       } else {
         if (mirar) {
           setSala(await pedir("/api/mesa", { op: "observar", id, codigo: libre ? "" : codigo }));

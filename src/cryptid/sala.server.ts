@@ -20,6 +20,7 @@ type Doc = {
   fichas: Ficha[];
   id?: string;
   nombre?: string;
+  dueno?: string;
   version?: string;
 };
 function idPublico(codigo: string, doc: Doc) {
@@ -450,6 +451,7 @@ export async function abrirMesa(entrada: {
   const doc = {
     id,
     nombre,
+    dueno: ficha,
     partida: {
       ...partida,
       iniciada: false,
@@ -524,14 +526,17 @@ export async function cerrarMesa(codigoEntrada: string, ficha: string) {
   return { cerrada: true };
 }
 
-export async function disolverMesa(id: string) {
-  if (!id) fallo("No está esa mesa.");
+export async function disolverMesa(id: string, ficha: string) {
+  if (!id || !ficha) fallo("Solo quien creó la mesa puede borrarla.");
   const encontrada = await localizar(id);
   if (!encontrada) return { borrada: true };
   const { codigo, doc } = encontrada;
   if (codigo.startsWith("historiadepartidas-") || doc.partida.fase === "fin")
     fallo("Esa partida ya está en el historial.");
-  if (iniciada(doc) && doc.fichas.length > 1)
+  const esDueno = doc.dueno === ficha;
+  const sentado = doc.fichas.some((entrada) => entrada.ficha === ficha);
+  if (!esDueno && !(sentado && !doc.dueno)) fallo("Solo quien creó la mesa puede borrarla.");
+  if (!esDueno && iniciada(doc) && doc.fichas.length > 1)
     fallo("Hay más gente sentada. No se puede borrar.");
   await eliminarMesa(codigo, doc);
   return { borrada: true };

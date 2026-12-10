@@ -23,23 +23,38 @@ function asientoPropio(id: string) {
   }
 }
 
+function fichaDueno(id: string, solitaria: boolean) {
+  try {
+    const dueno = localStorage.getItem("cryptid.mesa.dueno." + id);
+    if (dueno) return dueno;
+    if (!solitaria) return "";
+    const dato = JSON.parse(localStorage.getItem("cryptid.mesa.amigos." + id) || "null");
+    return typeof dato?.ficha === "string" ? dato.ficha : "";
+  } catch {
+    return "";
+  }
+}
+
 export function Directorio() {
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [estado, setEstado] = useState("Consultando mesas…");
   const [error, setError] = useState("");
   async function borrar(mesa: Mesa) {
+    const ficha = fichaDueno(mesa.id, Boolean(mesa.solitaria) || mesa.estado === "Esperando jugadores");
+    if (!ficha) return;
     if (!window.confirm(`¿Borrar «${mesa.nombre}»?`)) return;
     setError("");
     try {
       const respuesta = await fetch("/api/mesa", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ op: "disolver", id: mesa.id }),
+        body: JSON.stringify({ op: "disolver", id: mesa.id, ficha }),
       });
       const dato = await respuesta.json();
       if (!respuesta.ok) throw new Error(dato.error || "No se pudo borrar.");
       try {
         localStorage.removeItem("cryptid.mesa.amigos." + mesa.id);
+        localStorage.removeItem("cryptid.mesa.dueno." + mesa.id);
       } catch {
         /* almacenamiento no disponible */
       }
@@ -115,11 +130,12 @@ export function Directorio() {
               {m.estado === "En curso" && m.espectadores && (
                 <a href={`?sala=${m.id}&libre=${+m.libre}&ver=1`}>Ver partida</a>
               )}
-              {(m.estado === "Esperando jugadores" || m.solitaria) && (
-                <button type="button" onClick={() => borrar(m)}>
-                  Borrar
-                </button>
-              )}
+              {fichaDueno(m.id, Boolean(m.solitaria)) &&
+                (m.estado === "Esperando jugadores" || m.solitaria) && (
+                  <button type="button" onClick={() => borrar(m)}>
+                    Borrar
+                  </button>
+                )}
             </div>
           </div>
         ))}
