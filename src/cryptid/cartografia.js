@@ -46,7 +46,7 @@ export function pieza(tipo, color, numero) {
   } else {
     forma = `<path d="M-8 6.5 0-11 8.5 5.5 2 9Z" fill="${color}" ${linea}/><path d="m0-11 8.5 16.5-6.5 3.5Z" fill="#000" opacity=".18"/>`;
   }
-  return numero == null ? forma : forma + `<text class="token" y="${tipo === "disco" ? 0.4 : 3.6}" text-anchor="middle">${numero}</text>`;
+  return forma;
 }
 
 export function describir(c) {
