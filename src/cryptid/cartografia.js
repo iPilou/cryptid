@@ -7,13 +7,13 @@ export const fondos = { F: "#39ab64", A: "#49b8ee", M: "#c5c6c6", P: "#4b3263", 
 
 function hexagono(radio) {
   return Array.from({ length: 6 }, (_, i) => {
-    const angulo = (i * Math.PI) / 3;
+    const angulo = -Math.PI / 2 + (i * Math.PI) / 3;
     return [radio * Math.cos(angulo), radio * Math.sin(angulo)].map((n) => n.toFixed(2)).join(",");
   }).join(" ");
 }
 
-const hex = hexagono(28);
-const interior = hexagono(24.6);
+const hex = hexagono(22);
+const interior = hexagono(19);
 // Motivos pequeños, con facetas y siluetas distintas incluso sin el color de fondo.
 const motivos = `
   <g id="arbol"><ellipse cx="1" cy="3" rx="3.6" ry="1.3" fill="#17623d"/><path d="M0-6 -3.4 2 .3 3 3.2 1Z" fill="#1e7144"/><path d="M0-6 .3 3 3.2 1Z" fill="#124b35"/></g>
@@ -76,34 +76,35 @@ function ocupantes(celda, fichas) {
 
 export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos } = {}) {
   const quien = (j) => apodos?.[j] || nombres[j];
-  const pasoX = 42;
-  const pasoY = Math.sqrt(3) * 28;
+  const radio = 22;
+  const pasoX = Math.sqrt(3) * radio;
+  const pasoY = radio * 1.5;
   const contenido = mapa
     .map((c) => {
       const f = fichas?.[c.i] || [];
       const col = c.i % 12;
       const fila = Math.floor(c.i / 12);
-      const x = 32 + pasoX * col;
-      const y = pasoY * (fila + (col % 2) * 0.5) + 32;
+      const x = 26 + pasoX * (col + (fila % 2) * 0.5);
+      const y = 26 + pasoY * fila;
       const ocupado = c.estructura || f.length;
       const esOso = c.animal === "oso";
       const animal = c.animal
-        ? `<polygon points="${interior}" fill="none" stroke="#fff4dd" stroke-width="3"/><polygon points="${interior}" fill="none" stroke="${esOso ? "#272531" : "#d82a34"}" stroke-width="2.1" ${esOso ? 'stroke-dasharray="5 3"' : ""}/>`
+        ? `<polygon points="${interior}" fill="none" stroke="#fff4dd" stroke-width="2.6"/><polygon points="${interior}" fill="none" stroke="${esOso ? "#272531" : "#d82a34"}" stroke-width="1.8" ${esOso ? 'stroke-dasharray="4 3"' : ""}/>`
         : "";
       const etiqueta = [
         describir(c),
         ...f.map((v) => quien(v.jugador) + " " + (v.si ? "disco" : "cubo")),
       ].join(", ");
       const elegida = c.i === seleccion;
-      return `<g transform="translate(${x} ${y.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" aria-pressed="${elegida}" aria-label="${etiqueta}">
-      <title>${etiqueta}</title><polygon points="${hex}" fill="${fondos[c.terreno]}" stroke="#f4efe4" stroke-width="1.2"/>
+      return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" aria-pressed="${elegida}" aria-label="${etiqueta}">
+      <title>${etiqueta}</title><polygon points="${hex}" fill="${fondos[c.terreno]}" stroke="#f7f1e4" stroke-width="1.15"/>
       ${ocupado ? "" : `<use href="#terreno-${c.terreno}" transform="translate(${(c.i % 3) * 1.3 - 1.3} -2)"/>`}
       ${animal}${posibles && !posibles[c.i] ? `<polygon points="${hex}" fill="#11242b" opacity=".53"/>` : ""}
-      ${elegida ? `<polygon points="${hexagono(26.2)}" fill="none" stroke="#15272b" stroke-width="3.5"/><polygon points="${hexagono(26.2)}" fill="none" stroke="white" stroke-width="1.7"/>` : ""}
+      ${elegida ? `<polygon points="${hexagono(20.2)}" fill="none" stroke="#15272b" stroke-width="3.2"/><polygon points="${hexagono(20.2)}" fill="none" stroke="white" stroke-width="1.5"/>` : ""}
       ${ocupantes(c, f)}
-      ${c.esquina ? `<text class="num" x="-11" y="-12" text-anchor="middle">${c.loseta}</text>` : ""}
-      <text class="coord" y="20" text-anchor="middle">${coordenada(c.i)}</text></g>`;
+      ${c.esquina ? `<text class="num" x="0" y="-9" text-anchor="middle">${c.loseta}</text>` : ""}
+      <text class="coord" y="13" text-anchor="middle">${coordenada(c.i)}</text></g>`;
     })
     .join("");
-  return `<svg class="mapa" viewBox="0 0 526 490" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs>${motivos}</defs>${contenido}</svg>`;
+  return `<svg class="mapa" viewBox="0 0 520 340" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs>${motivos}</defs>${contenido}</svg>`;
 }
