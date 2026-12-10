@@ -44,7 +44,7 @@ async function pedir(url: string, cuerpo?: unknown): Promise<Sala> {
   return datos as Sala;
 }
 
-export function Amigos() {
+export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }) {
   const [nombre, setNombre] = useState("");
   const [plazas, setPlazas] = useState("3");
   const [tarjetas, setTarjetas] = useState("blancas");
@@ -55,6 +55,13 @@ export function Amigos() {
   const [objetivo, setObjetivo] = useState(0);
   const [ampliar, setAmpliar] = useState(false);
   const [ocupado, setOcupado] = useState(false);
+  const [copiado, setCopiado] = useState(false);
+
+  useEffect(() => {
+    onPartida?.(Boolean(sala && sala.yo !== null && sala.pista));
+  }, [sala, onPartida]);
+
+  useEffect(() => () => onPartida?.(false), [onPartida]);
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -173,7 +180,7 @@ export function Amigos() {
             onChange={(event) => setNombre(event.target.value.slice(0, 32))}
           />
         </label>
-        <p className="nota">{codigo ? `El código será «${codigo}».` : "Hacen falta al menos 3 letras o números."}</p>
+        <p className="nota">{codigo ? "Nombre válido. Quien entre no verá este nombre en el enlace." : "Hacen falta al menos 3 letras o números."}</p>
         <div className="opciones">
           <fieldset>
             <legend>Jugadores</legend>
@@ -223,10 +230,21 @@ export function Amigos() {
     const enlace = `${window.location.origin}${window.location.pathname}?mesa=${sala.codigo}`;
     return (
       <section className="setup">
-        <h2>Mesa «{sala.codigo}»</h2>
-        <p className="nota">Elige un color. En cuanto lo hagas verás solo tu pista. Dile este nombre a quien vaya a jugar, o pásale el enlace.</p>
-        <p className="codigo-mesa">{sala.codigo}</p>
-        <p className="nota">{enlace}</p>
+        <h2>Elige tu color</h2>
+        <p className="nota">En cuanto lo hagas verás solo tu pista. Pasa el enlace: ahí no sale el nombre de la mesa.</p>
+        <button
+          type="button"
+          className="primario"
+          onClick={() => {
+            if (!navigator.clipboard) {
+              setAviso("No se pudo copiar el enlace.");
+              return;
+            }
+            navigator.clipboard.writeText(enlace).then(() => setCopiado(true)).catch(() => setAviso("No se pudo copiar el enlace."));
+          }}
+        >
+          {copiado ? "Enlace copiado" : "Copiar enlace"}
+        </button>
         <div className="colores">
           {sala.asientos.map((asiento) => (
             <button
@@ -260,7 +278,7 @@ export function Amigos() {
       <section className="cabecera">
         <div>
           <small>
-            Mesa {sala.codigo} · escenario {publica.escenario} · {publica.avanzada ? "Tarjeta negra" : "Tarjeta blanca"}
+            Mesa · escenario {publica.escenario} · {publica.avanzada ? "Tarjeta negra" : "Tarjeta blanca"}
           </small>
           <h2>Eres {publica.apodos[yo]}</h2>
         </div>
@@ -308,7 +326,7 @@ export function Amigos() {
             </small>
             <p className="mensaje" role="status">
               {!publica.completa
-                ? `Faltan ${faltan.join(", ")}. Que entren con el nombre «${sala.codigo}».`
+                ? `Faltan ${faltan.join(", ")}. Pásales el enlace.`
                 : publica.fase === "inicio"
                   ? "Coloca un cubo en una casilla que tu pista descarte."
                   : publica.fase === "cubo"
@@ -328,34 +346,35 @@ export function Amigos() {
                 ))}
               </ul>
             ) : null}
-            {miTurno && publica.fase === "turno" ? (
-              <div className="acciones">
-                <select aria-label="Jugador al que preguntar" value={objetivo} onChange={(event) => setObjetivo(Number(event.target.value))}>
-                  {otros.map((asiento) => (
-                    <option key={asiento.color} value={asiento.color}>Preguntar a {asiento.nombre}</option>
-                  ))}
-                </select>
-                <button type="button" className="secundario" disabled={seleccion < 0 || ocupado} onClick={() => actuar({ tipo: "preguntar", i: seleccion, jugador: objetivo })}>
-                  Preguntar
-                </button>
-                <button type="button" className="primario" disabled={seleccion < 0 || ocupado} onClick={() => actuar({ tipo: "buscar", i: seleccion })}>
-                  Buscar aquí
-                </button>
-              </div>
-            ) : null}
-            {miTurno && (publica.fase === "inicio" || publica.fase === "cubo" || publica.fase === "disco") ? (
-              <button
-                type="button"
-                className="primario"
-                disabled={seleccion < 0 || ocupado}
-                onClick={() => actuar({ tipo: publica.fase === "disco" ? "disco" : "cubo", i: seleccion })}
-              >
-                Colocar {publica.fase === "disco" ? "disco" : "cubo"}
-              </button>
-            ) : null}
-            {aviso ? <p className="nota aviso">{aviso}</p> : null}
-            <p className="nota">La pista de los demás no sale de la mesa. Si el movimiento no encaja con la tuya, se rechaza.</p>
           </div>
+          {miTurno && publica.fase === "turno" ? (
+            <div className="confirmar">
+              <select aria-label="Jugador al que preguntar" value={objetivo} onChange={(event) => setObjetivo(Number(event.target.value))}>
+                {otros.map((asiento) => (
+                  <option key={asiento.color} value={asiento.color}>Preguntar a {asiento.nombre}</option>
+                ))}
+              </select>
+              <button type="button" className="secundario" disabled={seleccion < 0 || ocupado} onClick={() => actuar({ tipo: "preguntar", i: seleccion, jugador: objetivo })}>
+                Preguntar{seleccion >= 0 ? ` en ${coordenada(seleccion)}` : ""}
+              </button>
+              <button type="button" className="primario" disabled={seleccion < 0 || ocupado} onClick={() => actuar({ tipo: "buscar", i: seleccion })}>
+                Buscar{seleccion >= 0 ? ` en ${coordenada(seleccion)}` : " aquí"}
+              </button>
+            </div>
+          ) : null}
+          {miTurno && (publica.fase === "inicio" || publica.fase === "cubo" || publica.fase === "disco") ? (
+            <button
+              type="button"
+              className="primario confirmar"
+              disabled={seleccion < 0 || ocupado}
+              onClick={() => actuar({ tipo: publica.fase === "disco" ? "disco" : "cubo", i: seleccion })}
+            >
+              Colocar {publica.fase === "disco" ? "disco" : "cubo"}
+              {seleccion >= 0 ? ` en ${coordenada(seleccion)}` : ""}
+            </button>
+          ) : null}
+          {aviso ? <p className="nota aviso">{aviso}</p> : null}
+          <p className="nota">La pista de los demás no sale de la mesa. Si el movimiento no encaja con la tuya, se rechaza.</p>
           {publica.historial.length ? <p className="resumen">{publica.historial.at(-1)}</p> : null}
         </aside>
       </div>

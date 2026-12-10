@@ -151,6 +151,7 @@ export function Expedicion() {
   const [aviso, setAviso] = useState("");
   const [listo, setListo] = useState(false);
   const [modo, setModo] = useState<"solo" | "amigos">("solo");
+  const [amigosEnJuego, setAmigosEnJuego] = useState(false);
 
   useLayoutEffect(() => {
     const marcoEl = marco.current;
@@ -237,7 +238,7 @@ export function Expedicion() {
   return (
     <div className="cuaderno">
       <header>
-        <div className="marca">
+        <div className={enMesa || amigosEnJuego ? "marca chica" : "marca"}>
           <Compass aria-hidden="true" size={23} /> Cryptid
         </div>
         <nav aria-label="Herramientas">
@@ -279,7 +280,9 @@ export function Expedicion() {
       </header>
       <main>
         {!enMesa || !partida ? (
-          <section className="portada">
+          <section className={amigosEnJuego ? "partida-amigos" : "portada"}>
+            {amigosEnJuego ? null : (
+              <>
             <img
               className="cubierta"
               src="/cryptid-portada.jpg"
@@ -288,15 +291,17 @@ export function Expedicion() {
               alt="Cryptid. Una criatura emerge del lago bajo el observatorio."
             />
             <div className="modos">
-              <button type="button" className="pildora" aria-pressed={modo === "solo"} onClick={() => setModo("solo")}>
+              <button type="button" className="pildora" aria-pressed={modo === "solo"} onClick={() => { setModo("solo"); setAmigosEnJuego(false); }}>
                 Contra la máquina
               </button>
               <button type="button" className="pildora" aria-pressed={modo === "amigos"} onClick={() => setModo("amigos")}>
                 Con amigos
               </button>
             </div>
+              </>
+            )}
             {modo === "amigos" ? (
-              <Amigos />
+              <Amigos onPartida={setAmigosEnJuego} />
             ) : (
             <form
               className="setup"
@@ -558,6 +563,7 @@ export function Expedicion() {
                             >
                               <Miniatura tipo={modoDisco ? "disco" : "cubo"} color={tintas[0]} />{" "}
                               Colocar {modoDisco ? "disco" : "cubo"}
+                              {elegida ? ` en ${coordenada(seleccion)}` : ""}
                             </button>
                             {elegida && !puedeColocar && (
                               <p className="nota">

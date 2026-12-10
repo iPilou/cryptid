@@ -47,6 +47,38 @@
     serif;
   color: #faf3dc;
 }
+.cuaderno .marca.chica {
+  font-size: 15px;
+}
+.cuaderno .marca.chica svg {
+  width: 15px;
+  height: 15px;
+}
+.cuaderno .partida-amigos {
+  color: var(--ink);
+}
+.cuaderno .confirmar {
+  display: grid;
+  gap: 8px;
+}
+.cuaderno .turno button.primario,
+.cuaderno button.primario.confirmar,
+.cuaderno .confirmar button.primario {
+  width: 100%;
+  min-height: 48px;
+  color: #142421;
+  background: #f6d48a;
+  border-color: #e2b85a;
+  font-size: 16px;
+}
+.cuaderno .turno button.primario:disabled,
+.cuaderno button.primario.confirmar:disabled,
+.cuaderno .confirmar button.primario:disabled {
+  opacity: 1;
+  color: #f4efe4;
+  background: #3d5c58;
+  border-color: #8aa39c;
+}
 .cuaderno .marca svg {
   color: var(--gold);
 }
