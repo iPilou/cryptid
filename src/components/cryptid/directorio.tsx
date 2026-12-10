@@ -8,6 +8,7 @@ type Mesa = {
   estado: string;
   libre: boolean;
   espectadores: boolean;
+  puntos?: number;
   solitaria?: boolean;
   fecha?: string;
   ganador?: string;
@@ -90,12 +91,12 @@ export function Directorio() {
       .filter((m) => m.estado === "Terminada" && m.ganador && !m.ganadorMaquina)
       .reduce((cuenta, mesa) => {
         const nombre = mesa.ganador!.trim().replace(/\s+/g, " ");
-        if (nombre) cuenta.set(nombre, (cuenta.get(nombre) || 0) + 1);
+        if (nombre) cuenta.set(nombre, (cuenta.get(nombre) || 0) + (mesa.puntos || 0));
         return cuenta;
       }, new Map<string, number>()),
   ]
-    .map(([nombre, victorias]) => ({ nombre, victorias }))
-    .sort((a, b) => b.victorias - a.victorias || a.nombre.localeCompare(b.nombre, "es"));
+    .map(([nombre, puntos]) => ({ nombre, puntos }))
+    .sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre, "es"));
   const puestos = Array.from({ length: 10 }, (_, indice) => ranking[indice] ?? null);
   const metal = ["Oro", "Plata", "Bronce"];
   return (
@@ -140,7 +141,7 @@ export function Directorio() {
           </div>
         ))}
       <h2>Top 10</h2>
-      <p>Las máquinas no puntúan. Solo suma si el nombre coincide, letra a letra.</p>
+      <p>3 jugadores valen 10 puntos, 4 valen 20 y 5 valen 30. Las máquinas no puntúan. El nombre tiene que coincidir.</p>
       <ol className="ranking">
         {puestos.map((fila, indice) => (
           <li key={indice} className={indice < 3 ? ["oro", "plata", "bronce"][indice] : ""}>
@@ -148,7 +149,7 @@ export function Directorio() {
             <strong>{fila ? fila.nombre : "Esperando clasificado"}</strong>
             <em>
               {fila
-                ? `${fila.victorias} ${fila.victorias === 1 ? "victoria" : "victorias"}`
+                ? `${fila.puntos} puntos`
                 : ""}
             </em>
           </li>
@@ -164,8 +165,8 @@ export function Directorio() {
             <div>
               <strong>{m.nombre}</strong> <span className="semaforo rojo">Terminada</span>
               <p>
-                {m.fecha && new Date(m.fecha).toLocaleString("es-ES") + " · "}Ganador: {m.ganador} ·{" "}
-                {m.jugadores.join(" · ")}
+                {m.fecha && new Date(m.fecha).toLocaleString("es-ES") + " · "}Ganador: {m.ganador}
+                {!m.ganadorMaquina && m.puntos ? ` · ${m.puntos} puntos` : ""} · {m.jugadores.join(" · ")}
               </p>
             </div>
           </div>

@@ -61,6 +61,8 @@ type Partida = {
   consulta?: { jugador: number; i: number; de: number } | null;
   escenario?: number;
   primero: number;
+  marca?: string;
+  anotada?: boolean;
 };
 
 function Miniatura({
@@ -174,6 +176,7 @@ export function Expedicion() {
   const [guiaAbierta, setGuiaAbierta] = useState(false);
   const [vistaMapa, setVistaMapa] = useState<"2d" | "3d">("3d");
   const [numero, setNumero] = useState("");
+  const [nombre, setNombre] = useState("");
   const [aviso, setAviso] = useState("");
   const [anuncio, setAnuncio] = useState<number | null>(null);
   const [listo, setListo] = useState(false);
@@ -204,9 +207,54 @@ export function Expedicion() {
       setNivel(previa.dificultad);
     }
     setListo(true);
+    try {
+      setNombre(localStorage.getItem("cryptid.nombre")?.trim() || "");
+    } catch {
+      /* modo privado */
+    }
     if (["sala", "mesa"].some((k) => new URLSearchParams(window.location.search).has(k)))
       setModo("amigos");
   }, []);
+
+  const anotando = useRef("");
+
+  useEffect(() => {
+    const fuente =
+      partida?.fase === "fin" && partida.victoria === 0
+        ? partida
+        : guardada?.fase === "fin" && guardada.victoria === 0
+          ? guardada
+          : null;
+    const quien = nombre.trim();
+    if (!listo || !fuente || fuente.anotada || !quien || ![3, 4, 5].includes(fuente.n)) return;
+    const marca = fuente.marca || anotando.current || crypto.randomUUID().replace(/-/g, "");
+    if (anotando.current === marca && fuente.marca) return;
+    anotando.current = marca;
+    if (!fuente.marca) {
+      const conMarca = { ...fuente, marca };
+      guardar(conMarca);
+      setGuardada((base) => (base?.fase === "fin" && base.victoria === 0 ? { ...base, marca } : base));
+      setPartida((base) => (base?.fase === "fin" && base.victoria === 0 ? { ...base, marca } : base));
+    }
+    void fetch("/api/mesa", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ op: "anotar", nombre: quien, n: fuente.n, marca }),
+    })
+      .then((respuesta) => {
+        if (!respuesta.ok) {
+          anotando.current = "";
+          return;
+        }
+        const marcada = { ...fuente, marca, anotada: true };
+        guardar(marcada);
+        setGuardada((base) => (base?.fase === "fin" && base.victoria === 0 ? { ...base, marca, anotada: true } : base));
+        setPartida((base) => (base?.fase === "fin" && base.victoria === 0 ? { ...base, marca, anotada: true } : base));
+      })
+      .catch(() => {
+        anotando.current = "";
+      });
+  }, [listo, partida, guardada, nombre]);
 
   useEffect(() => {
     if (!enMesa || !partida || guiaAbierta || partida.fase === "fin" || partida.fase === "confirma" || partida.turno === 0) return;
@@ -262,9 +310,10 @@ export function Expedicion() {
 
   function empezar(nueva: Partida) {
     scroll.current = { x: 0, y: 0 };
-    guardar(nueva);
-    setGuardada(nueva);
-    setPartida(nueva);
+    const lista = nueva.marca ? nueva : { ...nueva, marca: crypto.randomUUID().replace(/-/g, "") };
+    guardar(lista);
+    setGuardada(lista);
+    setPartida(lista);
     setSeleccion(-1);
     setMarcar(false);
     setAmpliar(false);
@@ -456,6 +505,26 @@ export function Expedicion() {
                 </div>
 
                 <label className="numero">
+                  <span>Tu nombre</span>
+                  <input
+                    maxLength={32}
+                    value={nombre}
+                    placeholder="El mismo de siempre"
+                    aria-label="Tu nombre, para el ranking"
+                    autoComplete="nickname"
+                    suppressHydrationWarning
+                    onChange={(event) => {
+                      const valor = event.target.value.slice(0, 32);
+                      setNombre(valor);
+                      try {
+                        localStorage.setItem("cryptid.nombre", valor.trim());
+                      } catch {
+                        /* modo privado */
+                      }
+                    }}
+                  />
+                </label>
+                <label className="numero">
                   <span>Escenario</span>
                   <input
                     inputMode="numeric"
@@ -597,7 +666,29 @@ export function Expedicion() {
                       </h2>
                       <p>
                         Hábitat en <strong>{coordenada(partida.busqueda ?? 0)}</strong>
+                        {partida.victoria === 0 && partida.anotada
+                          ? `. Entran en el ranking ${partida.n === 5 ? 30 : partida.n === 4 ? 20 : 10} puntos.`
+                          : ""}
                       </p>
+                      {partida.victoria === 0 && !nombre.trim() ? (
+                        <label className="numero">
+                          <span>Tu nombre, para el ranking</span>
+                          <input
+                            maxLength={32}
+                            value={nombre}
+                            placeholder="El mismo de siempre"
+                            onChange={(event) => {
+                              const valor = event.target.value.slice(0, 32);
+                              setNombre(valor);
+                              try {
+                                localStorage.setItem("cryptid.nombre", valor.trim());
+                              } catch {
+                                /* modo privado */
+                              }
+                            }}
+                          />
+                        </label>
+                      ) : null}
                       <ul className="fin">
                         {partida.pistas.map((pista, j) => (
                           <li key={j}>

@@ -92,6 +92,15 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
   } | null>(null);
 
   useEffect(() => {
+    try {
+      const guardado = localStorage.getItem("cryptid.nombre")?.trim();
+      if (guardado) setJugador(guardado);
+    } catch {
+      /* modo privado */
+    }
+  }, []);
+
+  useEffect(() => {
     onPartida?.(Boolean(sala?.pista || sala?.observando));
     return () => onPartida?.(false);
   }, [Boolean(sala?.pista || sala?.observando), onPartida]);
@@ -395,7 +404,14 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
                 maxLength={32}
                 required
                 value={jugador}
-                onChange={(e) => setJugador(e.target.value)}
+                onChange={(e) => {
+                  setJugador(e.target.value);
+                  try {
+                    localStorage.setItem("cryptid.nombre", e.target.value.trim());
+                  } catch {
+                    /* modo privado */
+                  }
+                }}
                 autoComplete="off"
               />
             </label>
