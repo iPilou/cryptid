@@ -307,6 +307,7 @@ function publicar(doc: Doc) {
     ronda: partida.ronda,
     busqueda: partida.busqueda,
     victoria: fin ? partida.victoria : null,
+    consulta: partida.consulta ?? null,
     historial: partida.historial,
     fichas: partida.fichas,
     mapa,
@@ -491,18 +492,24 @@ function nombreMaquina(doc: Doc, preferido: string) {
   return `${preferido} ${extra}`;
 }
 
+function humanosDe(partida: Record<string, any>) {
+  const maquinas = new Set<number>(partida.maquinas || []);
+  return Array.from({ length: partida.n }, (_, color) => color).filter((color) => !maquinas.has(color));
+}
+
 function avanzarMaquinas(partida: Record<string, any>) {
   const maquinas: number[] = partida.maquinas || [];
+  const frenar = humanosDe(partida);
   let pasos = 0;
-  while (partida.fase !== "fin" && maquinas.includes(partida.turno)) {
+  while (partida.fase !== "fin" && partida.fase !== "confirma" && maquinas.includes(partida.turno)) {
     if (++pasos > 64) fallo("Las máquinas no han podido continuar la partida.");
     const antes = partida.historial.length;
     try {
-      jugar(partida, decidir(vista(partida, partida.turno)));
+      jugar(partida, decidir(vista(partida, partida.turno)), { frenar });
     } catch {
       fallo("Una máquina no encuentra un movimiento legal.");
     }
-    if (partida.fase !== "fin" && partida.historial.length === antes)
+    if (partida.fase !== "confirma" && partida.fase !== "fin" && partida.historial.length === antes)
       fallo("Una máquina no ha avanzado.");
   }
 }
@@ -587,9 +594,13 @@ export async function mover(entrada: {
   if (!iniciada(doc)) fallo("Hay que iniciar la partida primero.");
   if (doc.fichas.length < doc.partida.n) fallo("Aún faltan jugadores.");
   if (doc.partida.fase === "fin") fallo("La partida ya terminó.");
-  if (doc.partida.turno !== asiento.color) fallo("No es tu turno.");
+  const confirmar = entrada.movimiento?.tipo === "confirmar";
+  if (confirmar) {
+    if (doc.partida.fase !== "confirma" || doc.partida.consulta?.jugador !== asiento.color)
+      fallo("Ahora no tienes que confirmar.");
+  } else if (doc.partida.turno !== asiento.color) fallo("No es tu turno.");
   try {
-    jugar(doc.partida, entrada.movimiento);
+    jugar(doc.partida, entrada.movimiento, { frenar: humanosDe(doc.partida) });
   } catch {
     fallo("Tu pista no admite ese movimiento.");
   }

@@ -28,18 +28,25 @@ function Pieza({ tipo, color }: { tipo: string; color: string }) {
 
 function Monstruo() {
   return (
-    <svg className="monstruo" viewBox="0 0 64 52" aria-hidden="true">
-      <ellipse cx="34" cy="40" rx="16" ry="8" fill="#1d4a38" />
-      <path d="M18 34c-8 2-12 8-10 12 4-2 8-2 12-6" fill="#2f6a4c" />
-      <ellipse cx="30" cy="28" rx="16" ry="13" fill="#3f8a60" />
-      <ellipse cx="44" cy="16" rx="12" ry="11" fill="#4e9a6c" />
-      <path d="M34 8c2-6 8-7 10-2-3 1-5 3-6 6" fill="#2f6a4c" />
-      <path d="M50 9c3-5 9-4 9 1-4 1-6 2-8 5" fill="#2f6a4c" />
-      <g className="ojo">
-        <ellipse cx="40" cy="16" rx="2.3" ry="2.8" fill="#f7f3e4" />
-        <ellipse cx="48" cy="16" rx="2.3" ry="2.8" fill="#f7f3e4" />
-        <circle cx="40.6" cy="16.4" r="1.1" fill="#1a2420" />
-        <circle cx="48.6" cy="16.4" r="1.1" fill="#1a2420" />
+    <svg className="monstruo" viewBox="0 0 150 110" aria-hidden="true">
+      <ellipse className="charco" cx="78" cy="96" rx="58" ry="10" />
+      <path className="onda" d="M28 96q10-6 20 0t20 0 20 0 20 0 18 0" />
+      <g className="cuerpo">
+        <path d="M18 78c8-18 22-28 40-30 6 10 4 22-4 30-14 6-28 6-36 0z" />
+        <path className="lomo" d="M34 58c10-8 24-10 36-4 4 8-2 16-12 18-12 2-22-4-24-14z" />
+        <path className="cola" d="M20 70c-12 4-18 16-14 22 6-6 12-8 18-10" />
+        <g className="cuello">
+          <path d="M62 62c8-16 10-34 6-50 10 2 16 12 16 24 0 14-8 26-18 32" />
+          <path className="cabeza" d="M58 18c8-16 28-18 36-4 4 8-2 14-10 16-6 8-18 10-26 4-2-6-2-12 0-16z" />
+          <path className="cresta" d="M64 10c2-8 8-12 10-14 0 6-2 10-6 14" />
+          <path className="cresta" d="M74 6c4-8 10-8 12-2-4 0-8 2-10 6" />
+          <g className="ojo">
+            <ellipse cx="78" cy="16" rx="4.2" ry="3.2" />
+            <ellipse cx="90" cy="15" rx="4.2" ry="3.2" />
+            <ellipse className="pupila" cx="79" cy="16.2" rx="1.5" ry="2.2" />
+            <ellipse className="pupila" cx="91" cy="15.2" rx="1.5" ry="2.2" />
+          </g>
+        </g>
       </g>
     </svg>
   );

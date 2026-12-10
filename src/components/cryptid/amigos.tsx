@@ -21,6 +21,7 @@ type Publica = {
   ronda: number;
   busqueda: number | null;
   victoria: number | null;
+  consulta?: { jugador: number; i: number; de: number } | null;
   historial: string[];
   fichas: { jugador: number; si: boolean }[][];
   mapa: {
@@ -546,7 +547,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               }),
             }}
           />
-          <Leyenda />
+          <Leyenda avanzada={publica.avanzada} />
         </div>
         <p>{publica.historial.at(-1)}</p>
         <button onClick={() => setAmpliar(!ampliar)}>{ampliar ? "Ajustar" : "Ampliar"}</button>
@@ -583,12 +584,20 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
       </section>
     );
 
+  const marca =
+    publica.fase === "confirma" && publica.consulta
+      ? publica.consulta.i
+      : miTurno && publica.fase === "turno" && seleccion >= 0
+        ? seleccion
+        : -1;
   const mapaHtml = dibujar(publica.mapa, {
     fichas: publica.fichas,
     seleccion,
     apodos: publica.apodos,
     posibles: marcar ? sala.pista.si : null,
     modo: vista,
+    marca,
+    criatura: publica.fase === "fin" ? (publica.busqueda ?? -1) : -1,
   });
   const otros = publica.asientos.filter((asiento) => asiento.color !== yo && asiento.ocupado);
   const faltan = publica.asientos
@@ -681,7 +690,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               {vista === "3d" ? "Vista 2D" : "Vista 3D"}
             </button>
           </div>
-          <Leyenda />
+          <Leyenda avanzada={publica.avanzada} />
         </div>
         <aside className="panel">
           <div className={sala.pista.negativa ? "carta negra" : "carta"}>
@@ -690,14 +699,16 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
             <EscenaPista texto={sala.pista.texto} />
           </div>
           <div className="carta">
-            <small>
+            <small className={miTurno || (publica.fase === "confirma" && publica.consulta?.jugador === yo) ? "tu-turno" : "turno-ajeno"}>
               {!publica.completa
                 ? "Esperando jugadores"
                 : publica.fase === "fin"
                   ? "Fin de la expedición"
-                  : miTurno
-                    ? "Tu turno"
-                    : `Turno de ${publica.apodos[publica.turno]}`}
+                  : publica.fase === "confirma" && publica.consulta
+                    ? `${publica.apodos[publica.consulta.de]} te pregunta`
+                    : miTurno
+                      ? "Tu turno"
+                      : `Turno de ${publica.apodos[publica.turno]}`}
             </small>
             <p className="mensaje" role="status">
               {!publica.completa
@@ -753,6 +764,22 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               </ul>
             ) : null}
           </div>
+          {publica.fase === "confirma" && publica.consulta?.jugador === yo && sala.pista ? (
+            <div className="confirmar">
+              <p className="nota">
+                {publica.apodos[publica.consulta.de]} marca {coordenada(publica.consulta.i)}. Tu pista
+                responde <b>{sala.pista.si[publica.consulta.i] ? "disco" : "cubo"}</b>.
+              </p>
+              <button
+                type="button"
+                className="primario"
+                disabled={ocupado}
+                onClick={() => actuar({ tipo: "confirmar", i: publica.consulta!.i })}
+              >
+                De acuerdo
+              </button>
+            </div>
+          ) : null}
           {miTurno && publica.fase === "turno" ? (
             <div className="confirmar">
               {otros.map((a) => (

@@ -16,7 +16,7 @@ export function nuevaPartida(rivales, dificultad, avanzada, rng = Math.random, i
   const turno = Math.floor(rng()*n);
   return {mapa:enigma.mapa, catalogo:enigma.catalogo, pistas:enigma.pistas, escenario:enigma.escenario,
     n, dificultad, avanzada:enigma.avanzada, turno, fase:"inicio", apertura:0, ronda:1,
-    fichas:enigma.mapa.map(()=>[]), historial:[`Escenario ${enigma.escenario}.`], busqueda:null, victoria:null, primero:turno};
+    fichas:enigma.mapa.map(()=>[]), historial:[`Escenario ${enigma.escenario}.`], busqueda:null, victoria:null, consulta:null, primero:turno};
 }
 // Recarga la ficha del escenario desde el catálogo actual, conservando las jugadas compatibles.
 export function recuperarPartida(copia) {
@@ -55,25 +55,49 @@ function compensar(s) {
     siguiente(s);
   }
 }
-function resolverBusqueda(s) {
+function debeFrenar(frenar, jugador) {
+  if (frenar == null) return false;
+  return Array.isArray(frenar) ? frenar.includes(jugador) : frenar === jugador;
+}
+function resolverBusqueda(s, frenar) {
   const i = s.busqueda;
   for (let paso = 1; paso < s.n; paso++) {
-    const j = (s.turno+paso)%s.n;
-    if (s.fichas[i].some(f=>f.jugador===j)) continue;
+    const j = (s.turno + paso) % s.n;
+    if (s.fichas[i].some((f) => f.jugador === j)) continue;
+    if (debeFrenar(frenar, j)) {
+      s.fase = "confirma";
+      s.consulta = { jugador: j, i, de: s.turno };
+      return;
+    }
     const si = s.catalogo[s.pistas[j]].si[i];
-    colocar(s,i,j,si);
-    s.historial.push(`${apodo(s, j)} · ${si?"disco":"cubo"} en ${coordenada(i)}.`);
+    colocar(s, i, j, si);
+    s.historial.push(`${apodo(s, j)} · ${si ? "disco" : "cubo"} en ${coordenada(i)}.`);
     if (!si) return compensar(s);
   }
   s.victoria = s.turno;
   s.fase = "fin";
+  s.consulta = null;
   s.historial.push(`Hábitat descubierto en ${coordenada(i)}.`);
 }
-export function jugar(s, movimiento) {
-  const {tipo,i,jugador} = movimiento;
+export function jugar(s, movimiento, opciones = {}) {
+  const { tipo, i, jugador } = movimiento;
+  const frenar = opciones.frenar ?? null;
   const j = s.turno;
   const miPista = s.catalogo[s.pistas[j]];
-  if (tipo==="cubo" && ["inicio","cubo"].includes(s.fase)) {
+  if (tipo === "confirmar" && s.fase === "confirma" && s.consulta) {
+    const espera = s.consulta;
+    const si = s.catalogo[s.pistas[espera.jugador]].si[espera.i];
+    const busqueda = s.busqueda != null && s.turno === espera.de;
+    colocar(s, espera.i, espera.jugador, si);
+    s.historial.push(`${apodo(s, espera.jugador)} · ${si ? "disco" : "cubo"} en ${coordenada(espera.i)}.`);
+    s.consulta = null;
+    if (busqueda) {
+      if (!si) return compensar(s);
+      return resolverBusqueda(s, frenar);
+    }
+    return si ? siguiente(s) : compensar(s);
+  }
+  if (tipo === "cubo" && ["inicio", "cubo"].includes(s.fase)) {
     colocar(s,i,j,false);
     s.historial.push(`${apodo(s, j)} · cubo en ${coordenada(i)}.`);
     if (s.fase==="inicio") {
@@ -86,10 +110,16 @@ export function jugar(s, movimiento) {
   if (tipo==="disco" && s.fase==="disco") {
     colocar(s,i,j,true);
     s.historial.push(`${apodo(s, j)} · disco adicional en ${coordenada(i)}.`);
-    return resolverBusqueda(s);
+    return resolverBusqueda(s, frenar);
   }
   if (s.fase!=="turno") throw Error("Acción fuera de turno");
   if (tipo==="preguntar" && Number.isInteger(jugador) && jugador>=0 && jugador<s.n && jugador!==j && disponible(s,i,jugador)) {
+    if (debeFrenar(frenar, jugador)) {
+      s.fase = "confirma";
+      s.consulta = { jugador, i, de: j };
+      s.historial.push(`${apodo(s, j)} pregunta a ${apodo(s, jugador)} en ${coordenada(i)}.`);
+      return;
+    }
     const si = s.catalogo[s.pistas[jugador]].si[i];
     colocar(s,i,jugador,si);
     s.historial.push(`${apodo(s, j)} → ${apodo(s, jugador)} en ${coordenada(i)} · ${si?"sí, disco":"no, cubo"}.`);
@@ -100,7 +130,7 @@ export function jugar(s, movimiento) {
     s.historial.push(`${apodo(s, j)} inicia una búsqueda en ${coordenada(i)}.`);
     if (disponible(s,i,j)) colocar(s,i,j,true);
     else if (libres(s,j,true).length) { s.fase="disco"; return; }
-    return resolverBusqueda(s);
+    return resolverBusqueda(s, frenar);
   }
   throw Error("Movimiento no disponible");
 }

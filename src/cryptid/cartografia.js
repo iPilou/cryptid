@@ -49,17 +49,34 @@ function colocar(x, y, escala, dibujo) {
   return `<g transform="translate(${x} ${y}) scale(${escala})">${dibujo}</g>`;
 }
 
-function ocupantes(celda, fichas) {
-  const piezas = [];
-  if (celda.estructura) piezas.push(pieza(celda.estructura.tipo, colores[celda.estructura.color]));
-  fichas.forEach((f) => piezas.push(pieza(f.si ? "disco" : "cubo", tintas[f.jugador], f.jugador + 1)));
-  const dosFilas = piezas.length > 3;
-  const escala = piezas.length < 3 ? 1.06 : 0.82;
-  return piezas.map((p, i) => {
-    const fila = dosFilas && i >= 3 ? 1 : 0;
-    const cantidad = dosFilas ? (fila ? piezas.length - 3 : 3) : piezas.length;
-    return colocar(((i % 3) - (cantidad - 1) / 2) * (escala * 17), dosFilas ? -7 + fila * 10 : -1, escala, `<ellipse cx="2" cy="5" rx="8.5" ry="3" fill="#192827" opacity=".34"/>${p}`);
-  }).join("");
+function senal() {
+  return `<g class="senal"><ellipse cx="0" cy="3" rx="6.5" ry="2.5" fill="#070b0c" opacity=".45"/><path d="M0 2C-6.2 1.2-8.4-4.2-8.2-8.4-8-14.2-4.2-18 0-18S8-14.2 8.2-8.4C8.4-4.2 6.2 1.2 0 2Z" fill="#16191d" stroke="#f4efe2" stroke-width="1.15"/><circle cy="-9.2" r="2.1" fill="#f3cb79"/></g>`;
+}
+function criatura() {
+  return `<g class="criatura"><ellipse cx="1" cy="8" rx="11" ry="3.4" fill="#06261c" opacity=".4"/><path d="M-12 5c1-7 6-12 12-14 1 4 1 7-1 10 5-1 9 2 9 6-5 3-13 3-20-2z" fill="#217a48"/><path d="M-2-8c2-5 7-7 11-4-3 1-5 3-6 6" fill="#145c34"/><path d="M6-9c2-4 6-4 7 0-3 0-5 1-6 3" fill="#145c34"/><circle cx="4" cy="-6" r="1.15" fill="#ffe56a"/><circle cx="7.4" cy="-5.6" r="1.15" fill="#ffe56a"/></g>`;
+}
+function ocupantes(celda, fichas, mostrarCriatura) {
+  const discos = [];
+  const cubos = [];
+  for (const f of fichas) (f.si ? discos : cubos).push(f);
+  const partes = [];
+  const sombra = `<ellipse cx="1" cy="6" rx="8" ry="2.6" fill="#192827" opacity=".35"/>`;
+  if (celda.estructura) {
+    partes.push(colocar(-13, 3, 0.62, `${sombra}${pieza(celda.estructura.tipo, colores[celda.estructura.color])}`));
+  }
+  const escala = fichas.length > 3 ? 0.74 : 0.88;
+  discos.forEach((f, indice) => {
+    partes.push(colocar(3, 7 - indice * 5.4, escala, `${sombra}${pieza("disco", tintas[f.jugador], f.jugador + 1)}`));
+  });
+  cubos.forEach((f, indice) => {
+    const y = 7 - discos.length * 5.4 - 11 - indice * 8;
+    partes.push(colocar(3, y, escala, `${sombra}${pieza("cubo", tintas[f.jugador], f.jugador + 1)}`));
+  });
+  if (mostrarCriatura) {
+    const y = 4 - Math.max(discos.length, 1) * 5.4 - 6;
+    partes.push(colocar(3, y, 0.78, criatura()));
+  }
+  return partes.join("");
 }
 
 const paletas = { F: ["#71b96a", "#36895a"], M: ["#d9d8c8", "#9aa7a7"], A: ["#60c2e8", "#2c91c5"], P: ["#674771", "#392744"], D: ["#ffe578", "#edbc42"] };
@@ -112,7 +129,7 @@ function encuadre(modo, alto) {
       sumar(px + m[0] * hx + m[2] * hy, py + m[1] * hx + m[3] * hy);
       sumar(px + m[0] * (hx + 1) + m[2] * (hy + 4), py + m[1] * (hx + 1) + m[3] * (hy + 4));
     }
-    sumar(px - 24, py - 20);
+    sumar(px - 24, py - 40);
     sumar(px + 24, py + 22);
   }
   const margen = 14;
@@ -131,8 +148,8 @@ function escapar(texto) {
   })[c]);
 }
 
-/** @param {any[]} mapa @param {{fichas?: any[], seleccion?: number, posibles?: boolean[] | null, apodos?: string[], detalles?: boolean, modo?: "2d"|"3d", pista?: boolean[] | null}} opciones */
-export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detalles = true, modo = "3d", pista = null } = {}) {
+/** @param {any[]} mapa @param {{fichas?: any[], seleccion?: number, posibles?: boolean[] | null, apodos?: string[], detalles?: boolean, modo?: "2d"|"3d", pista?: boolean[] | null, marca?: number, criatura?: number}} opciones */
+export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detalles = true, modo = "3d", pista = null, marca = -1, criatura: nido = -1 } = {}) {
   const quien = (j) => apodos?.[j] || nombres[j];
   const alto = Math.sqrt(3) * 28;
   function profundidad(c) {
@@ -166,7 +183,7 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       ${animal}
       ${elegida ? `<polygon points="${hexagono(26.5)}" fill="none" stroke="#15272b" stroke-width="3.2"/><polygon points="${hexagono(26.5)}" fill="none" stroke="white" stroke-width="1.5"/>` : ""}
       ${c.esquina ? `<text class="num" x="-10" y="-13" text-anchor="middle">${c.loseta}</text>` : ""}
-      </g><text class="coord" x="-2" y="13.8" text-anchor="middle">${coordenada(c.i)}</text><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f)}</g></g>`;
+      </g><text class="coord" x="-2" y="13.8" text-anchor="middle">${coordenada(c.i)}</text><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f, c.i === nido)}</g>${c.i === marca ? `<g transform="translate(0 -16)">${senal()}</g>` : ""}</g>`;
     })
     .join("");
   return `<svg class="mapa" viewBox="${encuadre(modo, alto)}" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}</svg>`;

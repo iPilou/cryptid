@@ -35,7 +35,7 @@ const NIVELES = [
 ] as const;
 
 type Dificultad = "facil" | "media" | "dificil";
-type Fase = "inicio" | "turno" | "cubo" | "disco" | "fin";
+type Fase = "inicio" | "turno" | "cubo" | "disco" | "confirma" | "fin";
 type Ficha = { jugador: number; si: boolean };
 type Pista = { texto: string; si: boolean[]; negativa: boolean };
 type Celda = {
@@ -59,6 +59,7 @@ type Partida = {
   historial: string[];
   busqueda: number | null;
   victoria: number | null;
+  consulta?: { jugador: number; i: number; de: number } | null;
   escenario?: number;
   primero: number;
 };
@@ -175,6 +176,7 @@ export function Expedicion() {
   const [vistaMapa, setVistaMapa] = useState<"2d" | "3d">("3d");
   const [numero, setNumero] = useState("");
   const [aviso, setAviso] = useState("");
+  const [anuncio, setAnuncio] = useState<number | null>(null);
   const [listo, setListo] = useState(false);
   const [modo, setModo] = useState<"solo" | "amigos">("solo");
   const [amigosEnJuego, setAmigosEnJuego] = useState(false);
@@ -208,12 +210,12 @@ export function Expedicion() {
   }, []);
 
   useEffect(() => {
-    if (!enMesa || !partida || guiaAbierta || partida.fase === "fin" || partida.turno === 0) return;
+    if (!enMesa || !partida || guiaAbierta || partida.fase === "fin" || partida.fase === "confirma" || partida.turno === 0) return;
     const espera = window.setTimeout(() => {
       setPartida((actual) => {
-        if (!actual || actual.fase === "fin" || actual.turno === 0) return actual;
+        if (!actual || actual.fase === "fin" || actual.fase === "confirma" || actual.turno === 0) return actual;
         const copia = structuredClone(actual);
-        jugar(copia, decidir(vista(copia, copia.turno)));
+        jugar(copia, decidir(vista(copia, copia.turno)), { frenar: 0 });
         guardar(copia);
         return copia;
       });
@@ -227,6 +229,16 @@ export function Expedicion() {
     teclado.current = false;
   }, [seleccion, partida]);
 
+  function preguntarA(jugador: number) {
+    if (anuncio != null || seleccion < 0) return;
+    const casilla = seleccion;
+    setAnuncio(casilla);
+    window.setTimeout(() => {
+      aplicar({ tipo: "preguntar", i: casilla, jugador });
+      setAnuncio(null);
+    }, 700);
+  }
+
   function aplicar(movimiento: { tipo: string; i: number; jugador?: number }) {
     setPartida((actual) => {
       if (!actual) return actual;
@@ -236,6 +248,17 @@ export function Expedicion() {
       return copia;
     });
     setSeleccion(-1);
+  }
+
+  function confirmar() {
+    setPartida((actual) => {
+      if (!actual || actual.fase !== "confirma" || !actual.consulta) return actual;
+      const espera = actual.consulta;
+      const copia = structuredClone(actual);
+      jugar(copia, { tipo: "confirmar", i: espera.i }, { frenar: 0 });
+      guardar(copia);
+      return copia;
+    });
   }
 
   function empezar(nueva: Partida) {
@@ -249,11 +272,21 @@ export function Expedicion() {
     setEnMesa(true);
   }
 
+  const marca =
+    partida?.fase === "confirma" && partida.consulta
+      ? partida.consulta.i
+      : anuncio != null
+        ? anuncio
+        : partida?.turno === 0 && partida.fase === "turno" && seleccion >= 0
+          ? seleccion
+          : -1;
   const mapaOpciones = {
     fichas: partida?.fichas,
     seleccion: partida?.fase === "fin" ? (partida.busqueda ?? -1) : seleccion,
     posibles: marcar && partida ? partida.catalogo[partida.pistas[0]].si : null,
     modo: vistaMapa,
+    marca,
+    criatura: partida?.fase === "fin" ? (partida.busqueda ?? -1) : -1,
   };
   const mapaHtml = enMesa && partida ? dibujar(partida.mapa, mapaOpciones) : "";
 
@@ -530,7 +563,7 @@ export function Expedicion() {
                     {vistaMapa === "3d" ? "Vista 2D" : "Vista 3D"}
                   </button>
                 </div>
-                <Leyenda />
+                <Leyenda avanzada={partida.avanzada} />
               </div>
               <aside className="panel">
                 <div className={mia?.negativa ? "carta negra" : "carta"}>
@@ -539,14 +572,16 @@ export function Expedicion() {
                   {mia?.texto ? <EscenaPista texto={mia.texto} /> : null}
                 </div>
                 <section className="turno">
-                  <small role="status">
+                  <small role="status" className={partida.turno === 0 ? "tu-turno" : "turno-ajeno"}>
                     {partida.fase === "fin"
                       ? "Fin de la partida"
-                      : partida.turno !== 0
-                        ? `Turno de ${nombres[partida.turno]}`
-                        : partida.fase === "inicio"
-                          ? `Tu turno · Cubo inicial ${1 + Math.floor(partida.apertura / partida.n)}/2`
-                          : `Tu turno · Ronda ${partida.ronda}`}
+                      : partida.fase === "confirma" && partida.consulta
+                        ? `${nombres[partida.consulta.de]} te pregunta`
+                        : partida.turno !== 0
+                          ? `Turno de ${nombres[partida.turno]}`
+                          : partida.fase === "inicio"
+                            ? `Tu turno · Cubo inicial ${1 + Math.floor(partida.apertura / partida.n)}/2`
+                            : `Tu turno · Ronda ${partida.ronda}`}
                   </small>
                   {partida.fase === "fin" ? (
                     <>
@@ -590,6 +625,18 @@ export function Expedicion() {
                           ))}
                         </div>
                       )}
+                      {partida.fase === "confirma" && partida.consulta && mia && (
+                        <div className="preguntas">
+                          <p className="nota">
+                            {nombres[partida.consulta.de]} marca {coordenada(partida.consulta.i)}. Tu
+                            pista responde{" "}
+                            <b>{mia.si[partida.consulta.i] ? "disco" : "cubo"}</b>.
+                          </p>
+                          <button type="button" className="primario" onClick={confirmar}>
+                            De acuerdo
+                          </button>
+                        </div>
+                      )}
                       {partida.turno === 0 && partida.fase === "turno" && !elegida && (
                         <p className="nota">Elige una casilla para buscar ahí o preguntar a un rival.</p>
                       )}
@@ -602,8 +649,8 @@ export function Expedicion() {
                               <button
                                 key={nombre}
                                 type="button"
-                                disabled={!libre}
-                                onClick={() => aplicar({ tipo: "preguntar", i: seleccion, jugador })}
+                                disabled={!libre || anuncio != null}
+                                onClick={() => preguntarA(jugador)}
                               >
                                 Preguntar a {nombre}
                               </button>
