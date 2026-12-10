@@ -381,8 +381,8 @@ export async function abrirMesa(entrada: {
   const codigo = entrada.libre === true ? id : codigoMesa(entrada.codigo);
   if (!codigo) fallo("El código necesita al menos 3 letras o números.");
   const jugador = nombreJugador(entrada.jugador);
-  const nombre = entrada.nombre?.trim().slice(0, 40);
-  if (!nombre) fallo("Escribe un nombre público para la mesa.");
+  const escrito = entrada.nombre?.trim().slice(0, 40);
+  const nombre = escrito || `Mesa de ${jugador}`.slice(0, 40);
   const plazas = Number(entrada.plazas);
   if (![3, 4, 5].includes(plazas)) fallo("La mesa es de 3, 4 o 5 jugadores.");
   const existente = await leerMesa(codigo);

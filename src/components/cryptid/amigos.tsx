@@ -63,7 +63,8 @@ async function pedir(url: string, cuerpo?: unknown): Promise<Sala> {
 
 export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }) {
   const [jugador, setJugador] = useState("");
-  const [nombre, setNombre] = useState("");
+  const [nombreManual, setNombreManual] = useState("");
+  const [nombreTocado, setNombreTocado] = useState(false);
   const [codigo, setCodigo] = useState("");
   const [id, setId] = useState("");
   const [libre, setLibre] = useState(false);
@@ -140,6 +141,8 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
     };
   }, [sala?.codigo, sala?.ficha, ocupado]);
 
+  const sugerida = jugador.trim() ? `Mesa de ${jugador.trim()}`.slice(0, 40) : "";
+  const nombre = nombreTocado ? nombreManual : sugerida;
   const publica = sala?.publica;
   const yo = sala?.yo;
   const miTurno =
@@ -394,10 +397,19 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
             <label>
               Nombre público de la mesa
               <input
-                required
                 maxLength={40}
                 value={nombre}
-                onChange={(e) => setNombre(e.target.value)}
+                placeholder="Mesa de tu nombre"
+                onChange={(e) => {
+                  const valor = e.target.value;
+                  if (!valor.trim() || valor === sugerida) {
+                    setNombreTocado(false);
+                    setNombreManual("");
+                    return;
+                  }
+                  setNombreTocado(true);
+                  setNombreManual(valor.slice(0, 40));
+                }}
               />
             </label>
           )}
