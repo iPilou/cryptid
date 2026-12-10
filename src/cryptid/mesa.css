@@ -713,7 +713,7 @@
   isolation: isolate;
   display: grid;
   place-items: center;
-  overflow: visible;
+  overflow: hidden;
   background: #357580;
 }
 .cuaderno .banner-cryptid::before {
@@ -728,9 +728,10 @@
 }
 .cuaderno .rotulo {
   display: block;
-  width: min(860px, 100%);
-  height: auto;
-  overflow: visible;
+  width: 100%;
+  height: clamp(145px, 26vw, 245px);
+  filter: drop-shadow(0 1px 5px #25494c55);
+  overflow: hidden;
 }
 .cuaderno .marco .mapa {
   filter: drop-shadow(0 7px 5px #07171788);
