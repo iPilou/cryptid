@@ -1,14 +1,42 @@
 // La partida vive fuera del navegador. Cada ficha solo recibe su propia pista.
-import { randomBytes } from "node:crypto";
-import { get, put } from "@vercel/blob";
-import { getSql, type Sql } from "@/lib/db";
+import { createHash, randomBytes } from "node:crypto";
+import { get, list, put, BlobPreconditionFailedError } from "@vercel/blob";
+import type { Sql } from "@/lib/db";
+
+async function getSql() {
+  const db = await import("@/lib/db");
+  return db.getSql();
+}
 import { codigoMesa } from "./codigo.js";
 import { coloresJugador } from "./colores-jugador.js";
 import { crearEnigma } from "./mapa.js";
-import { jugar } from "./motor.js";
+import { jugar, recuperarPartida } from "./motor.js";
 
 type Ficha = { ficha: string; color: number };
-type Doc = { partida: Record<string, any>; fichas: Ficha[] };
+type Doc = {
+  partida: Record<string, any>;
+  fichas: Ficha[];
+  id?: string;
+  nombre?: string;
+  version?: string;
+};
+function idPublico(codigo: string, doc: Doc) {
+  return (
+    doc.id ||
+    createHash("sha256")
+      .update("mesa:" + codigo)
+      .digest("hex")
+      .slice(0, 20)
+  );
+}
+function tituloMesa(codigo: string, doc: Doc) {
+  return doc.nombre || "Mesa " + idPublico(codigo, doc).slice(0, 5).toUpperCase();
+}
+function nombreJugador(valor: unknown) {
+  const texto = typeof valor === "string" ? valor.trim() : "";
+  if (!texto || texto.length > 32) fallo("Escribe tu nombre (hasta 32 caracteres).");
+  return texto;
+}
 
 const globalRef = globalThis as typeof globalThis & { __cryptidMesaSchema__?: Promise<void> };
 
@@ -47,55 +75,139 @@ function ensure(sql: Sql): Promise<void> {
 }
 
 async function leerMesa(codigo: string): Promise<Doc | null> {
+  const doc = await leerDocumento(codigo);
+  if (doc && doc.partida.mapa?.[0]?.local == null) {
+    // Conserva asientos y turnos de mesas anteriores si sus fichas siguen siendo válidas.
+    const revisada = recuperarPartida(doc.partida);
+    if (revisada) doc.partida = revisada;
+  }
+  return doc;
+}
+
+async function leerDocumento(codigo: string): Promise<Doc | null> {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const hallado = await get(ruta(codigo), { access: "private", useCache: false });
     if (!hallado || hallado.statusCode !== 200 || !hallado.stream) return null;
-    return JSON.parse(await new Response(hallado.stream).text()) as Doc;
+    return { ...JSON.parse(await new Response(hallado.stream).text()), version: hallado.blob.etag };
   }
   const sql = await getSql();
   await ensure(sql);
-  const filas = await sql.query<{ secreto: string }>(`SELECT secreto FROM cryptid_mesas WHERE codigo = $1`, [codigo]);
+  const filas = await sql.query<{ secreto: string }>(
+    `SELECT secreto FROM cryptid_mesas WHERE codigo = $1`,
+    [codigo],
+  );
   if (!filas[0]) return null;
-  const fichas = await sql.query<Ficha>(`SELECT ficha, color FROM cryptid_fichas WHERE codigo = $1`, [codigo]);
+  const secreto = filas[0].secreto;
+  const previo = JSON.parse(secreto);
+  if (previo.partida && Array.isArray(previo.fichas)) return { ...previo, version: secreto };
+  const fichas = await sql.query<Ficha>(
+    `SELECT ficha, color FROM cryptid_fichas WHERE codigo = $1`,
+    [codigo],
+  );
   return {
-    partida: JSON.parse(filas[0].secreto),
+    partida: previo,
+    version: secreto,
     fichas: fichas.map((fila) => ({ ficha: fila.ficha, color: Number(fila.color) })),
   };
 }
 
 async function escribirMesa(codigo: string, doc: Doc) {
+  const { version, ...datos } = doc;
+  const contenido = JSON.stringify(datos);
   if (process.env.BLOB_READ_WRITE_TOKEN) {
-    await put(ruta(codigo), JSON.stringify(doc), {
-      access: "private",
-      addRandomSuffix: false,
-      allowOverwrite: true,
-      contentType: "application/json",
-      cacheControlMaxAge: 60,
-    });
-    return;
+    try {
+      await put(ruta(codigo), contenido, {
+        access: "private",
+        addRandomSuffix: false,
+        allowOverwrite: Boolean(version),
+        ifMatch: version,
+        contentType: "application/json",
+        cacheControlMaxAge: 60,
+      });
+    } catch (error) {
+      if (error instanceof BlobPreconditionFailedError || String(error).includes("already exists"))
+        fallo("La mesa ha cambiado. Vuelve a intentarlo.");
+      throw error;
+    }
+  } else {
+    const sql = await getSql();
+    await ensure(sql);
+    const filas = version
+      ? await sql.query(
+          "UPDATE cryptid_mesas SET secreto=$2, actualizada=now() WHERE codigo=$1 AND secreto=$3 RETURNING codigo",
+          [codigo, contenido, version],
+        )
+      : await sql.query(
+          "INSERT INTO cryptid_mesas(codigo,secreto) VALUES ($1,$2) ON CONFLICT DO NOTHING RETURNING codigo",
+          [codigo, contenido],
+        );
+    if (!filas.length) fallo("La mesa ha cambiado. Vuelve a intentarlo.");
   }
-  const sql = await getSql();
-  await ensure(sql);
-  await sql.query(
-    `INSERT INTO cryptid_mesas (codigo, secreto) VALUES ($1, $2)
-     ON CONFLICT (codigo) DO UPDATE SET secreto = EXCLUDED.secreto, actualizada = now()`,
-    [codigo, JSON.stringify(doc.partida)],
-  );
-  await sql.query(`DELETE FROM cryptid_fichas WHERE codigo = $1`, [codigo]);
-  for (const ficha of doc.fichas) {
-    await sql.query(`INSERT INTO cryptid_fichas (ficha, codigo, color) VALUES ($1, $2, $3)`, [
-      ficha.ficha,
-      codigo,
-      ficha.color,
-    ]);
+  cacheDirectorio = null;
+}
+
+type MesaPublica = {
+  id: string;
+  nombre: string;
+  plazas: number;
+  jugadores: string[];
+  estado: string;
+};
+let cacheDirectorio: { hasta: number; mesas: MesaPublica[] } | null = null;
+export async function listarMesas() {
+  if (cacheDirectorio && Date.now() < cacheDirectorio.hasta) return cacheDirectorio.mesas;
+  const mesas: MesaPublica[] = [];
+  const agregar = (codigo: string, doc: Doc) => {
+    const plazas = doc.partida.n;
+    const jugadores = asientosDe(doc)
+      .filter((a) => a.ocupado)
+      .map((a) => a.nombre);
+    if (doc.partida.fase !== "fin")
+      mesas.push({
+        id: idPublico(codigo, doc),
+        nombre: tituloMesa(codigo, doc),
+        plazas,
+        jugadores,
+        estado: jugadores.length < plazas ? "Abierta" : "En juego",
+      });
+  };
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    let cursor: string | undefined;
+    do {
+      const pagina = await list({ prefix: "mesas/", cursor, limit: 16 });
+      await Promise.all(
+        pagina.blobs
+          .filter((b) => b.pathname.endsWith(".json"))
+          .map(async (b) => {
+            const codigo = b.pathname.slice(6, -5);
+            const doc = await leerMesa(codigo);
+            if (doc) agregar(codigo, doc);
+          }),
+      );
+      cursor = pagina.hasMore ? pagina.cursor : undefined;
+    } while (cursor);
+  } else {
+    const sql = await getSql();
+    await ensure(sql);
+    const registros = await sql.query<{ codigo: string; secreto: string }>(
+      "SELECT codigo,secreto FROM cryptid_mesas",
+    );
+    for (const r of registros) {
+      const dato = JSON.parse(r.secreto);
+      const doc = dato.partida ? dato : await leerMesa(r.codigo);
+      if (doc) agregar(r.codigo, doc);
+    }
   }
+  mesas.sort((a, b) => a.estado.localeCompare(b.estado) || a.nombre.localeCompare(b.nombre));
+  cacheDirectorio = { hasta: Date.now() + 4000, mesas };
+  return mesas;
 }
 
 function asientosDe(doc: Doc) {
   const ocupados = new Set(doc.fichas.map((ficha) => ficha.color));
   return Array.from({ length: doc.partida.n }, (_, color) => ({
     color,
-    nombre: coloresJugador[color].nombre,
+    nombre: doc.partida.apodos?.[color] || coloresJugador[color].nombre,
     tinta: coloresJugador[color].tinta,
     ocupado: ocupados.has(color),
   }));
@@ -110,6 +222,8 @@ function publicar(doc: Doc) {
     estructura: celda.estructura ?? null,
     loseta: celda.loseta,
     esquina: celda.esquina,
+    local: celda.local,
+    girada: celda.girada,
   }));
   const fin = partida.fase === "fin";
   const asientos = asientosDe(doc);
@@ -136,14 +250,18 @@ function publicar(doc: Doc) {
 }
 
 function responder(doc: Doc, codigo: string, yo: number | null, ficha: string | null) {
-  const pista = yo === null
-    ? null
-    : {
-        texto: doc.partida.catalogo[doc.partida.pistas[yo]].texto as string,
-        negativa: Boolean(doc.partida.catalogo[doc.partida.pistas[yo]].negativa),
-      };
+  const pista =
+    yo === null
+      ? null
+      : {
+          texto: doc.partida.catalogo[doc.partida.pistas[yo]].texto as string,
+          negativa: Boolean(doc.partida.catalogo[doc.partida.pistas[yo]].negativa),
+          si: doc.partida.catalogo[doc.partida.pistas[yo]].si as boolean[],
+        };
   return {
     codigo,
+    id: idPublico(codigo, doc),
+    nombre: tituloMesa(codigo, doc),
     yo,
     ficha,
     pista,
@@ -153,7 +271,7 @@ function responder(doc: Doc, codigo: string, yo: number | null, ficha: string | 
 }
 
 function nueva(plazas: number, avanzada: boolean, escenario?: number) {
-  const enigma = crearEnigma(plazas, avanzada, Math.random, escenario || undefined);
+  const enigma = crearEnigma(plazas, avanzada, Math.random, escenario);
   if (!enigma) fallo("Ese número no está entre los escenarios verificados.");
   const primero = Math.floor(Math.random() * enigma.n);
   return {
@@ -177,49 +295,85 @@ function nueva(plazas: number, avanzada: boolean, escenario?: number) {
   };
 }
 
-export async function abrirMesa(entrada: { nombre?: string; plazas?: number; avanzada?: boolean; escenario?: number }) {
-  const codigo = codigoMesa(entrada.nombre);
-  if (!codigo) fallo("El nombre necesita al menos 3 letras o números.");
+export async function abrirMesa(entrada: {
+  nombre?: string;
+  codigo?: string;
+  jugador?: string;
+  plazas?: number;
+  avanzada?: boolean;
+  escenario?: number;
+}) {
+  const codigo = codigoMesa(entrada.codigo);
+  if (!codigo) fallo("El código necesita al menos 3 letras o números.");
+  const jugador = nombreJugador(entrada.jugador);
+  const nombre = entrada.nombre?.trim().slice(0, 40);
+  if (!nombre) fallo("Escribe un nombre público para la mesa.");
   const plazas = Number(entrada.plazas);
   if (![3, 4, 5].includes(plazas)) fallo("La mesa es de 3, 4 o 5 jugadores.");
   const existente = await leerMesa(codigo);
-  if (existente && existente.partida.fase !== "fin") {
-    return { ...responder(existente, codigo, null, null), abierta: false };
-  }
+  if (existente && existente.partida.fase !== "fin")
+    fallo("Ese código ya está en uso. Elige otro.");
+  const partida = nueva(plazas, Boolean(entrada.avanzada), entrada.escenario);
+  const ficha = randomBytes(16).toString("hex");
+  partida.apodos[0] = jugador;
   const doc = {
-    partida: nueva(plazas, Boolean(entrada.avanzada), entrada.escenario ? Number(entrada.escenario) : undefined),
-    fichas: [] as Ficha[],
+    id: randomBytes(10).toString("hex"),
+    nombre,
+    partida,
+    fichas: [{ color: 0, ficha }],
+    version: existente?.version,
   };
   await escribirMesa(codigo, doc);
-  return { ...responder(doc, codigo, null, null), abierta: true };
+  return responder(doc, codigo, 0, ficha);
 }
 
-export async function entrarMesa(codigoEntrada: string) {
+export async function entrarMesa(codigoEntrada: string, id?: string) {
   const codigo = codigoMesa(codigoEntrada);
-  if (!codigo) fallo("Ese nombre de mesa no vale.");
-  const doc = await leerMesa(codigo);
-  if (!doc) fallo("No hay ninguna mesa con ese nombre.");
+  const doc = codigo && (await leerMesa(codigo));
+  if (!doc || (id && id !== idPublico(codigo, doc))) fallo("El código no corresponde a esta mesa.");
   return responder(doc, codigo, null, null);
 }
 
-export async function sentar(entrada: { codigo?: string; color?: number; ficha?: string }) {
+export async function sentar(entrada: {
+  codigo?: string;
+  id?: string;
+  jugador?: string;
+  color?: number;
+}) {
   const codigo = codigoMesa(entrada.codigo);
-  if (!codigo) fallo("Ese nombre de mesa no vale.");
-  const doc = await leerMesa(codigo);
-  if (!doc) fallo("No hay ninguna mesa con ese nombre.");
-  if (entrada.ficha) {
-    const asiento = doc.fichas.find((ficha) => ficha.ficha === entrada.ficha);
-    if (!asiento) fallo("Esta entrada no es de esta mesa.");
-    return responder(doc, codigo, asiento.color, entrada.ficha);
-  }
-  const color = Number(entrada.color);
-  if (!Number.isInteger(color) || color < 0 || color >= doc.partida.n) fallo("Ese color no juega en esta mesa.");
-  if (doc.partida.fase === "fin") fallo("Esa mesa ya terminó. Abrid otra con otro nombre.");
-  if (doc.fichas.some((ficha) => ficha.color === color)) fallo("Ese color ya lo ha elegido otra persona.");
+  const doc = codigo && (await leerMesa(codigo));
+  if (!doc || (entrada.id && entrada.id !== idPublico(codigo, doc)))
+    fallo("El código no corresponde a esta mesa.");
+  if (doc.partida.fase === "fin") fallo("Esta partida ya ha terminado.");
+  const jugador = nombreJugador(entrada.jugador);
+  const libres = asientosDe(doc).filter((a) => !a.ocupado);
+  const color = entrada.color ?? libres[0]?.color;
+  if (!libres.some((a) => a.color === color)) fallo("No queda un asiento libre de ese color.");
+  if (doc.fichas.some((f) => doc.partida.apodos[f.color]?.toLowerCase() === jugador.toLowerCase()))
+    fallo("Ya hay un jugador con ese nombre.");
   const ficha = randomBytes(16).toString("hex");
+  doc.partida.apodos[color] = jugador;
   doc.fichas.push({ ficha, color });
   await escribirMesa(codigo, doc);
   return responder(doc, codigo, color, ficha);
+}
+
+export async function salirMesa(codigoEntrada: string, ficha: string) {
+  const codigo = codigoMesa(codigoEntrada);
+  const doc = codigo && (await leerMesa(codigo));
+  const asiento = doc && doc.fichas.find((f) => f.ficha === ficha);
+  if (!doc || !asiento) fallo("Este asiento ya no está disponible.");
+  if (
+    doc.partida.fase !== "inicio" ||
+    doc.partida.apertura !== 0 ||
+    doc.fichas.length === doc.partida.n
+  )
+    return { liberado: false };
+  doc.fichas = doc.fichas.filter((f) => f !== asiento);
+  doc.partida.apodos[asiento.color] = coloresJugador[asiento.color].nombre;
+  if (!doc.fichas.length) doc.partida.fase = "fin";
+  await escribirMesa(codigo, doc);
+  return { liberado: true };
 }
 
 export async function estadoMesa(codigoEntrada: string, ficha: string) {
@@ -232,7 +386,11 @@ export async function estadoMesa(codigoEntrada: string, ficha: string) {
   return responder(doc, codigo, asiento.color, ficha);
 }
 
-export async function mover(entrada: { codigo?: string; ficha?: string; movimiento?: { tipo?: string; i?: number; jugador?: number } }) {
+export async function mover(entrada: {
+  codigo?: string;
+  ficha?: string;
+  movimiento?: { tipo?: string; i?: number; jugador?: number };
+}) {
   const codigo = codigoMesa(entrada.codigo);
   if (!codigo || !entrada.ficha) fallo("Falta la mesa o la ficha.");
   const doc = await leerMesa(codigo);

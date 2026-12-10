@@ -1,5 +1,13 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { abrirMesa, entrarMesa, estadoMesa, mover, sentar } from "@/cryptid/sala.server";
+import {
+  abrirMesa,
+  entrarMesa,
+  estadoMesa,
+  mover,
+  sentar,
+  listarMesas,
+  salirMesa,
+} from "@/cryptid/sala.server";
 
 function json(body: unknown, status = 200) {
   return new Response(JSON.stringify(body), {
@@ -23,11 +31,16 @@ const handle = ({ request }: { request: Request }) => {
   if (request.method === "GET") {
     const codigo = url.searchParams.get("codigo") ?? "";
     const ficha = url.searchParams.get("ficha") ?? "";
-    return responder(() => (ficha ? estadoMesa(codigo, ficha) : entrarMesa(codigo)));
+    return responder(() =>
+      !codigo ? listarMesas() : ficha ? estadoMesa(codigo, ficha) : entrarMesa(codigo),
+    );
   }
   if (request.method !== "POST") return json({ error: "method not allowed" }, 405);
   return responder(async () => {
     const body = await request.json();
+    if (body.op === "consultar") return entrarMesa(body.codigo, body.id);
+    if (body.op === "estado") return estadoMesa(body.codigo, body.ficha);
+    if (body.op === "salir") return salirMesa(body.codigo, body.ficha);
     if (body.op === "abrir") return abrirMesa(body);
     if (body.op === "sentar") return sentar(body);
     if (body.op === "jugar") return mover(body);

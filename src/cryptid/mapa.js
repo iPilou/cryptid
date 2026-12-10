@@ -9,9 +9,9 @@ export const coordenada = (i) => String.fromCharCode(65 + (i % 12)) + (1 + Math.
 
 const MAPA = [
   "WSSWSSWWDWDDFFDFFF",
-  "SSSFSMFFMFDMFDMDDD",
+  "SSSFSMFFMFDMFDMFDD",
   "SSMSSMFFMFMMFWWWWW",
-  "DDDDDDMMDMWFMFMFWF",
+  "DDDDDDMMDMWFMWFMWF",
   "SSDSDDSDWMWWMMWMMW",
   "DMMDMWSSWSSWSFWFFF",
 ];
@@ -37,36 +37,29 @@ const TIPO = { O: "menhir", T: "cabaña" };
 const COLOR = { W: "blanco", B: "azul", G: "verde", D: "negro" };
 
 const CERCA = Array.from({ length: 108 }, () => [[], [], [], []]);
-const dentro = (x, y) => x >= 1 && x <= 12 && y >= 1 && y <= 9;
-const indice = (x, y) => (y - 1) * 12 + (x - 1);
-const vecinos = (x, y) => y % 2 === 1
-  ? [[x + 1, y], [x - 1, y], [x, y - 1], [x - 1, y - 1], [x, y + 1], [x - 1, y + 1]]
-  : [[x + 1, y], [x - 1, y], [x, y - 1], [x + 1, y - 1], [x, y + 1], [x + 1, y + 1]];
 for (let x = 1; x <= 12; x++) {
   for (let y = 1; y <= 9; y++) {
-    const origen = indice(x, y);
-    const visto = new Set([origen]);
-    let frontera = [origen];
-    const anillos = [[origen]];
-    for (let radio = 1; radio <= 3; radio++) {
-      const siguiente = [];
-      for (const i of frontera) {
-        const cx = (i % 12) + 1;
-        const cy = Math.floor(i / 12) + 1;
-        for (const [a, b] of vecinos(cx, cy)) {
-          if (!dentro(a, b)) continue;
-          const destino = indice(a, b);
-          if (visto.has(destino)) continue;
-          visto.add(destino);
-          siguiente.push(destino);
-        }
+    const anillos = x % 2 === 1
+      ? [
+          [[x, y]],
+          [[x - 1, y - 1], [x - 1, y], [x, y - 1], [x, y + 1], [x + 1, y - 1], [x + 1, y]],
+          [[x - 2, y - 1], [x - 2, y], [x - 2, y + 1], [x - 1, y - 2], [x - 1, y + 1], [x, y - 2], [x, y + 2], [x + 1, y - 2], [x + 1, y + 1], [x + 2, y - 1], [x + 2, y], [x + 2, y + 1]],
+          [[x - 3, y - 2], [x - 3, y - 1], [x - 3, y], [x - 3, y + 1], [x - 2, y - 2], [x - 2, y + 2], [x - 1, y - 3], [x - 1, y + 2], [x, y - 3], [x, y + 3], [x + 1, y - 3], [x + 1, y + 2], [x + 2, y - 2], [x + 2, y + 2], [x + 3, y - 2], [x + 3, y - 1], [x + 3, y], [x + 3, y + 1]],
+        ]
+      : [
+          [[x, y]],
+          [[x - 1, y], [x - 1, y + 1], [x, y - 1], [x, y + 1], [x + 1, y], [x + 1, y + 1]],
+          [[x - 2, y - 1], [x - 2, y], [x - 2, y + 1], [x - 1, y - 1], [x - 1, y + 2], [x, y - 2], [x, y + 2], [x + 1, y - 1], [x + 1, y + 2], [x + 2, y - 1], [x + 2, y], [x + 2, y + 1]],
+          [[x - 3, y - 1], [x - 3, y], [x - 3, y + 1], [x - 3, y + 2], [x - 2, y - 2], [x - 2, y + 2], [x - 1, y - 2], [x - 1, y + 3], [x, y - 3], [x, y + 3], [x + 1, y - 2], [x + 1, y + 3], [x + 2, y - 2], [x + 2, y + 2], [x + 3, y - 1], [x + 3, y], [x + 3, y + 1], [x + 3, y + 2]],
+        ];
+    const origen = (y - 1) * 12 + (x - 1);
+    anillos.forEach((anillo, radio) => {
+      for (const [a, b] of anillo) {
+        if (a < 1 || a > 12 || b < 1 || b > 9) continue;
+        const destino = (b - 1) * 12 + (a - 1);
+        for (let d = radio; d < 4; d++) CERCA[origen][d].push(destino);
       }
-      anillos.push(siguiente);
-      frontera = siguiente;
-    }
-    for (let radio = 0; radio < 4; radio++) {
-      for (let k = 0; k <= radio; k++) CERCA[origen][radio].push(...anillos[k]);
-    }
+    });
   }
 }
 
@@ -140,7 +133,9 @@ export function montar(rec) {
       mapa[i].terreno = TERRENO[MAPA[loseta][local]];
       mapa[i].animal = PUMA[loseta][local] === "1" ? "puma" : OSO[loseta][local] === "1" ? "oso" : null;
       mapa[i].loseta = loseta + 1;
-      mapa[i].esquina = paso === 1;
+      mapa[i].local = local;
+      mapa[i].girada = girada;
+      mapa[i].esquina = local === 0;
     }
   }
   rec[5].forEach((codigo, k) => {
@@ -168,7 +163,7 @@ export function crearCatalogo(mapa, avanzada) {
 }
 
 export function crearEnigma(n, avanzada, rng = Math.random, id) {
-  const rec = id
+  const rec = id != null
     ? porId.get(Number(id))
     : bolsas.get(`${avanzada ? 1 : 0}:${n}`)[Math.floor(rng() * bolsas.get(`${avanzada ? 1 : 0}:${n}`).length)];
   if (!rec) return null;

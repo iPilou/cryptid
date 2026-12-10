@@ -1,4 +1,4 @@
-// El nombre que se dice en voz alta y el código de la mesa son el mismo texto.
+/** @param {unknown} nombre Código compartido por los jugadores. */
 export function codigoMesa(nombre) {
   const limpio = String(nombre || "")
     .normalize("NFD")

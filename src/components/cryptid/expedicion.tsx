@@ -12,8 +12,16 @@ import {
 } from "lucide-react";
 import { coordenada, terrenos } from "@/cryptid/mapa.js";
 import { describir, dibujar, fondos, pieza, tintas } from "@/cryptid/cartografia.js";
-import { disponible, jugar, nombres, nuevaPartida, vista } from "@/cryptid/motor.js";
+import {
+  disponible,
+  jugar,
+  nombres,
+  nuevaPartida,
+  recuperarPartida,
+  vista,
+} from "@/cryptid/motor.js";
 import { decidir } from "@/cryptid/rivales.js";
+import { Directorio } from "@/components/cryptid/directorio";
 import { Amigos } from "@/components/cryptid/amigos";
 import "@/cryptid/mesa.css";
 
@@ -163,13 +171,22 @@ export function Expedicion() {
   useEffect(() => {
     const previa = cargar();
     if (previa) {
-      setGuardada(previa);
+      const compatible = recuperarPartida(previa) as Partida | null;
+      setGuardada(compatible);
+      if (!compatible && previa.fase !== "fin") {
+        const id = previa.escenario;
+        if (id && id >= 1 && id <= 6000) setNumero(String(id));
+        setAviso(
+          "La partida guardada usa otro mapa o contiene fichas incompatibles. Pulsa Jugar para empezar de nuevo.",
+        );
+      }
       setRivales(String(previa.n - 1));
       setTarjetas(previa.avanzada ? "negras" : "blancas");
       setNivel(previa.dificultad);
     }
     setListo(true);
-    if (new URLSearchParams(window.location.search).has("mesa")) setModo("amigos");
+    if (["sala", "mesa"].some((k) => new URLSearchParams(window.location.search).has(k)))
+      setModo("amigos");
   }, []);
 
   useEffect(() => {
@@ -283,124 +300,140 @@ export function Expedicion() {
           <section className={amigosEnJuego ? "partida-amigos" : "portada"}>
             {amigosEnJuego ? null : (
               <>
-            <img
-              className="cubierta"
-              src="/cryptid-portada.jpg"
-              width="1290"
-              height="1644"
-              alt="Cryptid. Una criatura emerge del lago bajo el observatorio."
-            />
-            <div className="modos">
-              <button type="button" className="pildora" aria-pressed={modo === "solo"} onClick={() => { setModo("solo"); setAmigosEnJuego(false); }}>
-                Contra la máquina
-              </button>
-              <button type="button" className="pildora" aria-pressed={modo === "amigos"} onClick={() => setModo("amigos")}>
-                Con amigos
-              </button>
-            </div>
+                <div className="banner-cryptid">
+                  <svg className="rotulo" viewBox="0 250 1290 680" role="img" aria-label="Cryptid">
+                    <image href="/cryptid-portada.jpg" width="1290" height="1644" />
+                  </svg>
+                </div>
+                <div className="modos">
+                  <button
+                    type="button"
+                    className="pildora"
+                    disabled={!listo}
+                    aria-pressed={modo === "solo"}
+                    onClick={() => {
+                      setModo("solo");
+                      setAmigosEnJuego(false);
+                      window.history.replaceState(null, "", window.location.pathname);
+                    }}
+                  >
+                    Contra la máquina
+                  </button>
+                  <button
+                    type="button"
+                    className="pildora"
+                    disabled={!listo}
+                    aria-pressed={modo === "amigos"}
+                    onClick={() => setModo("amigos")}
+                  >
+                    Con amigos
+                  </button>
+                </div>
               </>
             )}
             {modo === "amigos" ? (
               <Amigos onPartida={setAmigosEnJuego} />
             ) : (
-            <form
-              className="setup"
-              onSubmit={(event) => {
-                event.preventDefault();
-                if (
-                  guardada &&
-                  guardada.fase !== "fin" &&
-                  !confirm("¿Sustituir la partida guardada por una expedición nueva?")
-                ) {
-                  return;
-                }
-                const pedido = numero.trim();
-                const creada = nuevaPartida(
-                  Number(rivales),
-                  nivel,
-                  tarjetas === "negras",
-                  Math.random,
-                  pedido ? Number(pedido) : undefined,
-                ) as Partida | null;
-                if (!creada) {
-                  setAviso("Ese número no está entre los 5.011 escenarios verificados.");
-                  return;
-                }
-                setAviso("");
-                setRivales(String(creada.n - 1));
-                setTarjetas(creada.avanzada ? "negras" : "blancas");
-                empezar(creada);
-              }}
-            >
-              <small>Juego de deducción · Solitario</small>
-              <h1>Preparar expedición</h1>
-              <div className="opciones">
-                <Opcion
-                  titulo="Rivales"
-                  nombre="rivales"
-                  pares={[
-                    ["2", "2"],
-                    ["3", "3"],
-                    ["4", "4"],
-                  ]}
-                  valor={rivales}
-                  onChange={setRivales}
-                />
-                <Opcion
-                  titulo="Tarjetas"
-                  nombre="tarjetas"
-                  pares={[
-                    ["blancas", "Blancas"],
-                    ["negras", "Negras"],
-                  ]}
-                  valor={tarjetas}
-                  onChange={setTarjetas}
-                />
-                <Opcion
-                  titulo="Dificultad"
-                  nombre="nivel"
-                  pares={NIVELES}
-                  valor={nivel}
-                  onChange={(valor) => setNivel(valor as Dificultad)}
-                />
-              </div>
+              <form
+                className="setup"
+                onSubmit={(event) => {
+                  event.preventDefault();
+                  if (
+                    guardada &&
+                    guardada.fase !== "fin" &&
+                    !confirm("¿Sustituir la partida guardada por una expedición nueva?")
+                  ) {
+                    return;
+                  }
+                  const pedido = numero.trim();
+                  const creada = nuevaPartida(
+                    Number(rivales),
+                    nivel,
+                    tarjetas === "negras",
+                    Math.random,
+                    pedido ? Number(pedido) : undefined,
+                  ) as Partida | null;
+                  if (!creada) {
+                    setAviso("Elige un escenario del 1 al 6000.");
+                    return;
+                  }
+                  setAviso("");
+                  setRivales(String(creada.n - 1));
+                  setTarjetas(creada.avanzada ? "negras" : "blancas");
+                  empezar(creada);
+                }}
+              >
+                <small>Juego de deducción · Solitario</small>
+                <h1>Preparar expedición</h1>
+                <div className="opciones">
+                  <Opcion
+                    titulo="Rivales"
+                    nombre="rivales"
+                    pares={[
+                      ["2", "2"],
+                      ["3", "3"],
+                      ["4", "4"],
+                    ]}
+                    valor={rivales}
+                    onChange={setRivales}
+                  />
+                  <Opcion
+                    titulo="Tarjetas"
+                    nombre="tarjetas"
+                    pares={[
+                      ["blancas", "Blancas"],
+                      ["negras", "Negras"],
+                    ]}
+                    valor={tarjetas}
+                    onChange={setTarjetas}
+                  />
+                  <Opcion
+                    titulo="Dificultad"
+                    nombre="nivel"
+                    pares={NIVELES}
+                    valor={nivel}
+                    onChange={(valor) => setNivel(valor as Dificultad)}
+                  />
+                </div>
 
-              <label className="numero">
-                <span>Escenario</span>
-                <input
-                  inputMode="numeric"
-                  value={numero}
-                  placeholder="Al azar"
-                  aria-label="Número de escenario, vacío para uno al azar"
-                  suppressHydrationWarning
-                  onChange={(event) => {
-                    setNumero(event.target.value.replace(/\D/g, "").slice(0, 4));
-                    setAviso("");
-                  }}
-                />
-              </label>
-              <p className="nota">5.011 escenarios · Ej. 5738</p>
-              {aviso ? <p className="nota aviso">{aviso}</p> : null}
-              <div className="pie-setup">
-                {listo && guardada && guardada.fase !== "fin" ? (
+                <label className="numero">
+                  <span>Escenario</span>
+                  <input
+                    inputMode="numeric"
+                    value={numero}
+                    placeholder="Al azar"
+                    aria-label="Número de escenario, vacío para uno al azar"
+                    suppressHydrationWarning
+                    onChange={(event) => {
+                      setNumero(event.target.value.replace(/\D/g, "").slice(0, 4));
+                      setAviso("");
+                    }}
+                  />
+                </label>
+                <p className="nota">6.000 escenarios · Del 1 al 6000</p>
+                {aviso ? <p className="nota aviso">{aviso}</p> : null}
+                <div className="pie-setup">
+                  {listo && guardada && guardada.fase !== "fin" ? (
+                    <button
+                      type="button"
+                      className="primario"
+                      onClick={() => empezar(structuredClone(guardada))}
+                    >
+                      Continuar partida
+                    </button>
+                  ) : null}
                   <button
-                    type="button"
-                    className="primario"
-                    onClick={() => empezar(structuredClone(guardada))}
+                    className={guardada && guardada.fase !== "fin" ? "secundario" : "primario"}
+                    disabled={!listo}
+                    type="submit"
                   >
-                    Continuar partida
+                    {guardada && guardada.fase !== "fin" ? "Nueva partida" : "Jugar"}{" "}
+                    <ArrowRight size={17} />
                   </button>
-                ) : null}
-                <button
-                  className={guardada && guardada.fase !== "fin" ? "secundario" : "primario"}
-                  type="submit"
-                >
-                  {guardada && guardada.fase !== "fin" ? "Nueva partida" : "Jugar"}{" "}
-                  <ArrowRight size={17} />
-                </button>
-              </div>
-            </form>
+                </div>
+              </form>
             )}
+            {!amigosEnJuego && <Directorio />}
           </section>
         ) : (
           <>
@@ -450,7 +483,7 @@ export function Expedicion() {
                     {ampliar ? <ZoomOut /> : <ZoomIn />} {ampliar ? "Ajustar" : "Ampliar"}
                   </button>
                   <button type="button" aria-pressed={marcar} onClick={() => setMarcar(!marcar)}>
-                    <Focus /> Resaltar pista
+                    <Focus /> Ver mi hábitat
                   </button>
                 </div>
               </div>
@@ -682,9 +715,9 @@ export function Expedicion() {
             la vez.
           </p>
           <p className="credito">
-            Adaptación de aficionados de Cryptid, de Ruth Veevers y Hal Duncan. Cartografía y
-            escenarios digitales basados en las seis losetas del juego. Ilustración de portada de
-            Kwanchai Moriya para Osprey Games.
+            Adaptación de aficionados de Cryptid, de Ruth Veevers y Hal Duncan. Escenarios de
+            Cryptid Game Generator v1.1. Ilustración de portada de Kwanchai Moriya para Osprey
+            Games.
           </p>
         </div>
       </dialog>

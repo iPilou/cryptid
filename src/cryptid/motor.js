@@ -8,7 +8,7 @@ function apodo(s, j) {
 }
 export function nuevaPartida(rivales, dificultad, avanzada, rng = Math.random, id) {
   if (!dificultades.includes(dificultad)) throw new RangeError("Nivel de dificultad desconocido.");
-  const enigma = id
+  const enigma = id != null
     ? crearEnigma(0, false, rng, id)
     : crearEnigma(configurarMesa(rivales, dificultad).jugadores.length, avanzada, rng);
   if (!enigma) return null;
@@ -18,6 +18,18 @@ export function nuevaPartida(rivales, dificultad, avanzada, rng = Math.random, i
     n, dificultad, avanzada:enigma.avanzada, turno, fase:"inicio", apertura:0, ronda:1,
     fichas:enigma.mapa.map(()=>[]), historial:[`Escenario ${enigma.escenario}.`], busqueda:null, victoria:null, primero:turno};
 }
+// Recarga la ficha del escenario desde el catálogo actual, conservando las jugadas compatibles.
+export function recuperarPartida(copia) {
+  if (!Number.isInteger(copia?.escenario)) return null;
+  const enigma = crearEnigma(0, false, Math.random, copia.escenario);
+  if (!enigma || !Array.isArray(copia.fichas) || copia.fichas.length !== 108 ||
+      copia.n !== enigma.n || !Array.isArray(copia.pistas) ||
+      !enigma.pistas.every((p, j) => copia.pistas[j] === p)) return null;
+  const compatibles = copia.fichas.every((fichas, i) => Array.isArray(fichas) &&
+    fichas.every(f => enigma.catalogo[enigma.pistas[f?.jugador]]?.si[i] === f?.si && typeof f?.si === "boolean"));
+  return compatibles ? { ...copia, ...enigma } : null;
+}
+
 export function libres(s, jugador, si) {
   const pista = s.catalogo[s.pistas[jugador]];
   return s.mapa.filter(({i})=>pista.si[i] === si && disponible(s,i,jugador)).map(c=>c.i);
