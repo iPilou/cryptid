@@ -88,7 +88,7 @@ async function leerDocumento(codigo: string): Promise<Doc | null> {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     const hallado = await get(ruta(codigo), { access: "private", useCache: false });
     if (!hallado || hallado.statusCode !== 200 || !hallado.stream) return null;
-    return { ...JSON.parse(await new Response(hallado.stream).text()), version: hallado.blob.etag };
+    return { ...JSON.parse(await new Response(hallado.stream).text()), version: hallado.blob.etag.replace(/^W\//, "").replace(/^"|"$/g, "") };
   }
   const sql = await getSql();
   await ensure(sql);
@@ -166,7 +166,11 @@ async function archivar(codigo: string, doc: Doc) {
   });
 }
 async function eliminarMesa(codigo: string, doc: Doc) {
-  if (process.env.BLOB_READ_WRITE_TOKEN) await del((await head(ruta(codigo))).url, { ifMatch: doc.version });
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    const blob = await head(ruta(codigo));
+    if (blob.etag.replace(/^"|"$/g, "") !== doc.version) fallo("La mesa ha cambiado. Inténtalo otra vez.");
+    await del(blob.url, {ifMatch: blob.etag});
+  }
   else {
     const sql = await getSql();
     const filas = await sql.query(
