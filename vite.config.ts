@@ -1,4 +1,4 @@
-import { readdirSync, copyFileSync, existsSync } from "node:fs";
+import { readdirSync } from "node:fs";
 import { join } from "node:path";
 import type { Plugin } from "vite";
 import { defineConfig } from "vite";
@@ -171,16 +171,6 @@ export default defineConfig(({ command, isPreview }) => ({
       ? [
           nitro({
             preset: "vercel",
-            hooks: {
-              compiled(nitro) {
-                // PGLite loads its binary assets next to the bundled server module.
-                const libs = join(nitro.options.output.serverDir, "_libs");
-                if (!existsSync(join(libs, "electric-sql__pglite.mjs"))) return;
-                for (const asset of ["pglite.data", "pglite.wasm", "initdb.wasm"]) {
-                  copyFileSync(join("node_modules/@electric-sql/pglite/dist", asset), join(libs, asset));
-                }
-              },
-            },
             // Auto-registers server/middleware/* (the PWA install page +
             // manifest + head-tag middleware). Nitro v3 defaults serverDir to
             // false, so removing this silently unwires /?install=1 on deploys.
