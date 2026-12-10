@@ -703,3 +703,10 @@
   flex-wrap: wrap;
   gap: 6px;
 }
+.cuaderno .semaforo{display:inline-flex;align-items:center;gap:.45em;font-size:.88rem;font-weight:700;margin-inline-start:.55em}
+.cuaderno .semaforo::before{content:"";width:.85em;height:.85em;border-radius:50%;background:var(--luz);box-shadow:0 0 0 1px #17292577}
+.verde{--luz:#229b53}.ambar{--luz:#eda72c}.rojo{--luz:#d94743}
+.cuaderno .directorio h2:not(:first-child){margin-top:24px}
+.cuaderno .fila-sala a{display:inline-block;padding:8px}
+.cuaderno .entrada-mesa input[type=checkbox]{width:20px;min-height:20px}
+.cuaderno .entrada-mesa label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;padding:4px}

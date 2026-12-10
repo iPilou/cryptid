@@ -544,7 +544,7 @@ export function Expedicion() {
                           ))}
                         </div>
                       )}
-                      {partida.turno === 0 && partida.fase !== "fin" && (
+                      {partida.turno === 0 && (
                         <div className="preguntas">
                           {puedeColocar && (
                             <button

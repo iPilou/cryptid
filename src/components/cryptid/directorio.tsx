@@ -1,6 +1,16 @@
 import { useEffect, useState } from "react";
 
-type Mesa = { id: string; nombre: string; jugadores: string[]; plazas: number; estado: string };
+type Mesa = {
+  id: string;
+  nombre: string;
+  jugadores: string[];
+  plazas: number;
+  estado: string;
+  libre: boolean;
+  espectadores: boolean;
+  fecha?: string;
+  ganador?: string;
+};
 
 export function Directorio() {
   const [mesas, setMesas] = useState<Mesa[]>([]);
@@ -31,17 +41,49 @@ export function Directorio() {
     <section className="directorio" aria-label="Mesas multijugador">
       <h2>Mesas multijugador</h2>
       {estado && <p role="status">{estado}</p>}
-      {mesas.map((m) => (
-        <div key={m.id} className="fila-sala">
-          <div>
-            <strong>{m.nombre}</strong> · {m.estado} · {m.jugadores.length}/{m.plazas}
-            <p>{m.jugadores.join(" · ") || "Sin jugadores"}</p>
+      {mesas
+        .filter((m) => m.estado !== "Terminada")
+        .map((m) => (
+          <div key={m.id} className="fila-sala">
+            <div>
+              <strong>{m.nombre}</strong>{" "}
+              <span className={"semaforo " + (m.estado === "En curso" ? "ambar" : "verde")}>
+                {m.estado}
+              </span>
+              <p>
+                {m.jugadores.length}/{m.plazas} · {m.libre ? "Sin clave" : "Con clave"} ·{" "}
+                {m.jugadores.join(" · ")}
+              </p>
+            </div>
+            <div>
+              {m.jugadores.length < m.plazas && (
+                <a href={`?sala=${m.id}&libre=${+m.libre}`}>Entrar</a>
+              )}
+              {m.jugadores.length === m.plazas && (
+                <a href={`?sala=${m.id}&libre=${+m.libre}`}>Mi asiento</a>
+              )}
+              {m.estado === "En curso" && m.espectadores && (
+                <a href={`?sala=${m.id}&libre=${+m.libre}&ver=1`}>Ver partida</a>
+              )}
+            </div>
           </div>
-          <a href={`?sala=${encodeURIComponent(m.id)}`}>
-            {m.estado === "Abierta" ? "Entrar" : "Ver mesa"}
-          </a>
-        </div>
-      ))}
+        ))}
+      <h2>Partidas terminadas</h2>
+      {!mesas.some((m) => m.estado === "Terminada") && <p>Todavía no hay resultados.</p>}
+      {mesas
+        .filter((m) => m.estado === "Terminada")
+        .sort((a, b) => (b.fecha || "").localeCompare(a.fecha || ""))
+        .map((m) => (
+          <div key={m.id} className="fila-sala">
+            <div>
+              <strong>{m.nombre}</strong> <span className="semaforo rojo">Terminada</span>
+              <p>
+                {m.fecha && new Date(m.fecha).toLocaleString("es-ES") + " · "}Ganador: {m.ganador} ·{" "}
+                {m.jugadores.join(" · ")}
+              </p>
+            </div>
+          </div>
+        ))}
     </section>
   );
 }

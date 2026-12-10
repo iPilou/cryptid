@@ -1,6 +1,6 @@
 // La partida vive fuera del navegador. Cada ficha solo recibe su propia pista.
 import { createHash, randomBytes } from "node:crypto";
-import { get, list, put, BlobPreconditionFailedError } from "@vercel/blob";
+import { del, get, list, put, BlobPreconditionFailedError } from "@vercel/blob";
 import type { Sql } from "@/lib/db";
 
 async function getSql() {
@@ -76,7 +76,7 @@ function ensure(sql: Sql): Promise<void> {
 
 async function leerMesa(codigo: string): Promise<Doc | null> {
   const doc = await leerDocumento(codigo);
-  if (doc && doc.partida.mapa?.[0]?.local == null) {
+  if (doc?.partida.mapa && doc.partida.mapa[0]?.local == null) {
     // Conserva asientos y turnos de mesas anteriores si sus fichas siguen siendo válidas.
     const revisada = recuperarPartida(doc.partida);
     if (revisada) doc.partida = revisada;
@@ -146,29 +146,88 @@ async function escribirMesa(codigo: string, doc: Doc) {
   cacheDirectorio = null;
 }
 
+async function archivar(codigo: string, doc: Doc) {
+  if (doc.partida.fase !== "fin" || doc.partida.victoria == null) return;
+  const id = idPublico(codigo, doc),
+    clave = "historiadepartidas-" + id;
+  if (await leerDocumento(clave)) return;
+  const p = doc.partida;
+  await escribirMesa(clave, {
+    id,
+    nombre: tituloMesa(codigo, doc),
+    fichas: [],
+    partida: {
+      n: p.n,
+      fase: "fin",
+      victoria: p.victoria,
+      apodos: p.apodos,
+      resultado: p.resultado || { jugadores: p.apodos, ganador: p.apodos[p.victoria] },
+    },
+  });
+}
+async function eliminarMesa(codigo: string, doc: Doc) {
+  if (process.env.BLOB_READ_WRITE_TOKEN) await del(ruta(codigo), { ifMatch: doc.version });
+  else {
+    const sql = await getSql();
+    const filas = await sql.query(
+      "WITH borrada AS (DELETE FROM cryptid_mesas WHERE codigo=$1 AND secreto=$2 RETURNING codigo), fichas AS (DELETE FROM cryptid_fichas WHERE codigo IN (SELECT codigo FROM borrada)) SELECT codigo FROM borrada",
+      [codigo, doc.version],
+    );
+    if (!filas.length) fallo("La mesa ha cambiado. Actualiza e inténtalo otra vez.");
+  }
+  cacheDirectorio = null;
+}
+
+// Migración limitada a las tres mesas identificadas en el vestíbulo antes del cambio.
+const limpiezaInicial = new Set([
+  "04511468168f34e2ed64",
+  "3d41a9253debc7ec5c1e",
+  "8999eb7396f978463eb9",
+]);
+function iniciada(doc: Doc) {
+  return doc.partida.iniciada ?? (doc.partida.apertura > 0 || doc.partida.fase !== "inicio");
+}
+
 type MesaPublica = {
   id: string;
   nombre: string;
   plazas: number;
   jugadores: string[];
   estado: string;
+  libre: boolean;
+  espectadores: boolean;
+  fecha?: string;
+  ganador?: string;
 };
 let cacheDirectorio: { hasta: number; mesas: MesaPublica[] } | null = null;
 export async function listarMesas() {
   if (cacheDirectorio && Date.now() < cacheDirectorio.hasta) return cacheDirectorio.mesas;
   const mesas: MesaPublica[] = [];
-  const agregar = (codigo: string, doc: Doc) => {
+  const agregar = async (codigo: string, doc: Doc) => {
+    if (limpiezaInicial.has(idPublico(codigo, doc))) {
+      await eliminarMesa(codigo, doc);
+      return;
+    }
     const plazas = doc.partida.n;
     const jugadores = asientosDe(doc)
       .filter((a) => a.ocupado)
       .map((a) => a.nombre);
-    if (doc.partida.fase !== "fin")
+    if (doc.partida.fase !== "fin" || doc.partida.victoria != null)
       mesas.push({
         id: idPublico(codigo, doc),
         nombre: tituloMesa(codigo, doc),
         plazas,
-        jugadores,
-        estado: jugadores.length < plazas ? "Abierta" : "En juego",
+        jugadores: doc.partida.resultado?.jugadores || jugadores,
+        estado:
+          doc.partida.fase === "fin"
+            ? "Terminada"
+            : iniciada(doc)
+              ? "En curso"
+              : "Esperando jugadores",
+        fecha: doc.partida.resultado?.fecha,
+        ganador: doc.partida.resultado?.ganador,
+        libre: Boolean(doc.partida.libre),
+        espectadores: Boolean(doc.partida.espectadores),
       });
   };
   if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -181,7 +240,7 @@ export async function listarMesas() {
           .map(async (b) => {
             const codigo = b.pathname.slice(6, -5);
             const doc = await leerMesa(codigo);
-            if (doc) agregar(codigo, doc);
+            if (doc) await agregar(codigo, doc);
           }),
       );
       cursor = pagina.hasMore ? pagina.cursor : undefined;
@@ -195,12 +254,15 @@ export async function listarMesas() {
     for (const r of registros) {
       const dato = JSON.parse(r.secreto);
       const doc = dato.partida ? dato : await leerMesa(r.codigo);
-      if (doc) agregar(r.codigo, doc);
+      if (doc) await agregar(r.codigo, doc);
     }
   }
   mesas.sort((a, b) => a.estado.localeCompare(b.estado) || a.nombre.localeCompare(b.nombre));
-  cacheDirectorio = { hasta: Date.now() + 4000, mesas };
-  return mesas;
+  cacheDirectorio = {
+    hasta: Date.now() + 4000,
+    mesas: Array.from(new Map(mesas.map((m) => [m.id, m])).values()),
+  };
+  return Array.from(new Map(mesas.map((m) => [m.id, m])).values());
 }
 
 function asientosDe(doc: Doc) {
@@ -242,6 +304,7 @@ function publicar(doc: Doc) {
     mapa,
     asientos,
     apodos: partida.apodos,
+    iniciada: iniciada(doc),
     completa: asientos.every((asiento) => asiento.ocupado),
     pistasFin: fin
       ? (partida.pistas as number[]).map((indice) => partida.catalogo[indice].texto)
@@ -260,6 +323,7 @@ function responder(doc: Doc, codigo: string, yo: number | null, ficha: string | 
         };
   return {
     codigo,
+    libre: Boolean(doc.partida.libre),
     id: idPublico(codigo, doc),
     nombre: tituloMesa(codigo, doc),
     yo,
@@ -296,6 +360,8 @@ function nueva(plazas: number, avanzada: boolean, escenario?: number) {
 }
 
 export async function abrirMesa(entrada: {
+  libre?: boolean;
+  espectadores?: boolean;
   nombre?: string;
   codigo?: string;
   jugador?: string;
@@ -303,7 +369,8 @@ export async function abrirMesa(entrada: {
   avanzada?: boolean;
   escenario?: number;
 }) {
-  const codigo = codigoMesa(entrada.codigo);
+  const id = randomBytes(10).toString("hex");
+  const codigo = entrada.libre === true ? id : codigoMesa(entrada.codigo);
   if (!codigo) fallo("El código necesita al menos 3 letras o números.");
   const jugador = nombreJugador(entrada.jugador);
   const nombre = entrada.nombre?.trim().slice(0, 40);
@@ -313,13 +380,19 @@ export async function abrirMesa(entrada: {
   const existente = await leerMesa(codigo);
   if (existente && existente.partida.fase !== "fin")
     fallo("Ese código ya está en uso. Elige otro.");
+  if (existente) await archivar(codigo, existente);
   const partida = nueva(plazas, Boolean(entrada.avanzada), entrada.escenario);
   const ficha = randomBytes(16).toString("hex");
   partida.apodos[0] = jugador;
   const doc = {
-    id: randomBytes(10).toString("hex"),
+    id,
     nombre,
-    partida,
+    partida: {
+      ...partida,
+      iniciada: false,
+      libre: entrada.libre === true,
+      espectadores: entrada.espectadores === true,
+    },
     fichas: [{ color: 0, ficha }],
     version: existente?.version,
   };
@@ -328,9 +401,10 @@ export async function abrirMesa(entrada: {
 }
 
 export async function entrarMesa(codigoEntrada: string, id?: string) {
-  const codigo = codigoMesa(codigoEntrada);
+  const codigo = codigoMesa(codigoEntrada || id);
   const doc = codigo && (await leerMesa(codigo));
-  if (!doc || (id && id !== idPublico(codigo, doc))) fallo("El código no corresponde a esta mesa.");
+  if (!doc || (!codigoEntrada && !doc.partida.libre) || (id && id !== idPublico(codigo, doc)))
+    fallo("El código no corresponde a esta mesa.");
   return responder(doc, codigo, null, null);
 }
 
@@ -362,55 +436,50 @@ export async function salirMesa(codigoEntrada: string, ficha: string) {
   const codigo = codigoMesa(codigoEntrada);
   const doc = codigo && (await leerMesa(codigo));
   const asiento = doc && doc.fichas.find((f) => f.ficha === ficha);
-  if (!doc || !asiento) fallo("Este asiento ya no está disponible.");
-  // Siempre se puede salir: se libera el asiento.
+  if (!doc || !asiento) return { liberado: true };
+  if (doc.fichas.length === 1) fallo("Eres el último jugador. Elige Salir y cerrar.");
   doc.fichas = doc.fichas.filter((f) => f !== asiento);
-  doc.partida.apodos[asiento.color] = coloresJugador[asiento.color].nombre;
-  if (!doc.fichas.length) doc.partida.fase = "fin";
+  if (doc.partida.fase !== "fin")
+    doc.partida.apodos[asiento.color] = coloresJugador[asiento.color].nombre;
   await escribirMesa(codigo, doc);
   return { liberado: true };
 }
-
 export async function cerrarMesa(codigoEntrada: string, ficha: string) {
   const codigo = codigoMesa(codigoEntrada);
   const doc = codigo && (await leerMesa(codigo));
-  const asiento = doc && doc.fichas.find((f) => f.ficha === ficha);
-  if (!doc || !asiento) fallo("Este asiento ya no está disponible.");
-  if (asiento.color !== 0) fallo("Solo el creador de la mesa puede cerrarla para siempre.");
-  doc.partida.fase = "fin";
-  doc.fichas = [];
-  await escribirMesa(codigo, doc);
+  if (!doc) return { cerrada: true };
+  if (doc.fichas.length !== 1 || doc.fichas[0].ficha !== ficha)
+    fallo("Solo puede cerrar quien queda solo en la mesa.");
+  await archivar(codigo, doc);
+  await eliminarMesa(codigo, doc);
   return { cerrada: true };
 }
-
-export async function cerrarTodas() {
-  const codigos: string[] = [];
-  if (process.env.BLOB_READ_WRITE_TOKEN) {
-    let cursor: string | undefined;
-    do {
-      const pagina = await list({ prefix: "mesas/", cursor, limit: 16 });
-      for (const b of pagina.blobs.filter((x) => x.pathname.endsWith(".json"))) {
-        codigos.push(b.pathname.slice(6, -5));
-      }
-      cursor = pagina.hasMore ? pagina.cursor : undefined;
-    } while (cursor);
-  } else {
-    const sql = await getSql();
-    await ensure(sql);
-    const registros = await sql.query<{ codigo: string }>("SELECT codigo FROM cryptid_mesas");
-    codigos.push(...registros.map((r) => r.codigo));
-  }
-  let cerradas = 0;
-  for (const codigo of codigos) {
-    const doc = await leerMesa(codigo);
-    if (doc && doc.partida.fase !== "fin") {
-      doc.partida.fase = "fin";
-      doc.fichas = [];
-      await escribirMesa(codigo, doc);
-      cerradas++;
-    }
-  }
-  return { cerradas };
+export async function iniciarMesa(codigoEntrada: string, ficha: string) {
+  const codigo = codigoMesa(codigoEntrada),
+    doc = codigo && (await leerMesa(codigo));
+  const asiento = doc && doc.fichas.find((f) => f.ficha === ficha);
+  if (!doc || !asiento || doc.fichas.length !== doc.partida.n || doc.partida.fase === "fin")
+    fallo("Tienen que estar todos los jugadores sentados.");
+  doc.partida.iniciada = true;
+  await escribirMesa(codigo, doc);
+  return responder(doc, codigo, asiento.color, ficha);
+}
+export async function observarMesa(id: string, codigoEntrada?: string) {
+  const codigo = codigoMesa(codigoEntrada || id),
+    doc = codigo && (await leerMesa(codigo));
+  if (
+    !doc ||
+    idPublico(codigo, doc) !== id ||
+    (!codigoEntrada && !doc.partida.libre) ||
+    !iniciada(doc) ||
+    !doc.partida.espectadores
+  )
+    fallo("No se admite la entrada de espectadores con estos datos.");
+  return {
+    ...responder(doc, codigo, null, null),
+    publica: { ...publicar(doc), pistasFin: null },
+    observando: true,
+  };
 }
 
 export async function estadoMesa(codigoEntrada: string, ficha: string) {
@@ -434,6 +503,7 @@ export async function mover(entrada: {
   if (!doc) fallo("No hay ninguna mesa con ese nombre.");
   const asiento = doc.fichas.find((ficha) => ficha.ficha === entrada.ficha);
   if (!asiento) fallo("Esta entrada no es de esta mesa.");
+  if (!iniciada(doc)) fallo("Hay que iniciar la partida primero.");
   if (doc.fichas.length < doc.partida.n) fallo("Aún faltan jugadores.");
   if (doc.partida.fase === "fin") fallo("La partida ya terminó.");
   if (doc.partida.turno !== asiento.color) fallo("No es tu turno.");
@@ -441,6 +511,13 @@ export async function mover(entrada: {
     jugar(doc.partida, entrada.movimiento);
   } catch {
     fallo("Tu pista no admite ese movimiento.");
+  }
+  if (doc.partida.fase === "fin") {
+    doc.partida.resultado = {
+      fecha: new Date().toISOString(),
+      jugadores: [...doc.partida.apodos],
+      ganador: doc.partida.apodos[doc.partida.victoria],
+    };
   }
   await escribirMesa(codigo, doc);
   return responder(doc, codigo, asiento.color, entrada.ficha);
