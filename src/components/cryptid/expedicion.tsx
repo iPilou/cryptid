@@ -359,7 +359,7 @@ export function Expedicion() {
             {amigosEnJuego ? null : (
               <>
                 <div className="banner-cryptid">
-                  <svg className="rotulo" viewBox="0 250 1290 680" role="img" aria-label="Cryptid">
+                  <svg className="rotulo" viewBox="30 390 1230 560" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Cryptid">
                     <image href="/cryptid-portada.jpg" width="1290" height="1644" />
                   </svg>
                 </div>
