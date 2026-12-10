@@ -258,15 +258,11 @@
 .cuaderno .marco {
   overflow: auto;
   overscroll-behavior: contain;
-  perspective: 1200px;
 }
 .cuaderno .mapa {
   width: 100%;
   display: block;
   height: auto;
-  transform: rotateX(16deg) rotateZ(-8deg) scale(0.94);
-  transform-origin: center 58%;
-  filter: drop-shadow(0 22px 16px #020c0ecc);
 }
 .cuaderno .marco.zoom .mapa {
   width: max(145%, 760px);
