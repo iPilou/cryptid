@@ -1,6 +1,6 @@
 // La partida vive fuera del navegador. Cada ficha solo recibe su propia pista.
 import { createHash, randomBytes } from "node:crypto";
-import { del, get, list, put, BlobPreconditionFailedError } from "@vercel/blob";
+import { del, head, get, list, put, BlobPreconditionFailedError } from "@vercel/blob";
 import type { Sql } from "@/lib/db";
 
 async function getSql() {
@@ -166,7 +166,7 @@ async function archivar(codigo: string, doc: Doc) {
   });
 }
 async function eliminarMesa(codigo: string, doc: Doc) {
-  if (process.env.BLOB_READ_WRITE_TOKEN) await del(ruta(codigo), { ifMatch: doc.version });
+  if (process.env.BLOB_READ_WRITE_TOKEN) await del((await head(ruta(codigo))).url, { ifMatch: doc.version });
   else {
     const sql = await getSql();
     const filas = await sql.query(

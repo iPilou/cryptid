@@ -24,6 +24,7 @@ async function responder(trabajo: () => Promise<unknown>) {
     return json(await trabajo());
   } catch (error) {
     const status = (error as { status?: number }).status ?? 500;
+    if (status === 500) console.error("Error en el almacenamiento de mesas", error instanceof Error ? error.message.replace(/https?:\/\/[^ ]+/g,"[url]") : "desconocido");
     const message = status === 400 ? (error as Error).message : "La mesa no ha respondido.";
     return json({ error: message }, status);
   }
