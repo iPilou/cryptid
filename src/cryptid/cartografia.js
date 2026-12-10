@@ -20,6 +20,8 @@ const motivos = `
   <g id="terreno-F"><use href="#arbol" x="-10" y="-3"/><use href="#arbol" x="0" y="-6"/><use href="#arbol" x="9" y="-2"/><use href="#arbol" x="-5" y="3"/><use href="#arbol" x="4" y="5"/></g>
   <g id="terreno-M"><path d="m-15 6 8-12 9 10 5-15 10 15-10 3Z" fill="#939a9a"/><path d="m-14 6 8-15 7 12-7 5Z" fill="#677a7c"/><path d="m-6-9 7 12-7 5Z" fill="#475c61"/><path d="m-10-2 4-7 4 7-4-2Z" fill="#f3f4e9"/><path d="m-1 6 8-17 9 17-9 3Z" fill="#718185"/><path d="m7-11 9 17-9 3Z" fill="#526368"/><path d="m3-3 4-8 4 8-4-2Z" fill="#fffdf3"/></g>
   <g id="terreno-D"><path d="m-14 6 5-4 5 3-4 3Z" fill="#e8b337"/><path d="m-3 4 3-10 4-1 3 10-5 3Z" fill="#ecad32"/><path d="M0-6 4-7 7 3 2 6Z" fill="#d58b23"/><path d="m9 6 1-3m2 3 2-2m-26-5 1-2" stroke="#828847" stroke-width="1.3"/></g>
+  <g id="isla"><ellipse cy="2.4" rx="7.5" ry="3" fill="#bce3d9"/><path d="m-7 2 3-4 5-2 5 2 1 4-6 2Z" fill="#e0ca8b"/><path d="m-4-2 5-2 4 2-3 2-5 1Z" fill="#a5ad7e"/></g>
+  <g id="matorral"><ellipse cy="3" rx="6" ry="2" fill="#37283d"/><path d="m-5 1 2-5 4-2 4 3 1 4-5 2Z" fill="#829a4a"/><path d="m-3-4 4-2 3 2-2 3-6 1Z" fill="#b8bc59"/></g>
   <g id="terreno-A" fill="none" stroke="#bcecf7" stroke-width="1.25" stroke-linecap="round"><path d="M-14 0q3 2 7 0m3-5q3 1.8 7 0m0 11q4 2 8-1"/></g>
   <g id="terreno-P"><path d="m-12 4 5-3 5 3-6 2Zm13-5 5-3 7 3-5 2Z" fill="#776078"/><g stroke="#c3a246" stroke-width="1.1"><path d="m-8 3-1-8m2 8 2-6m12 2-1-7m2 7 2-5"/></g><path d="m-10-6 2 3m13-5 2 3" stroke="#d79759" stroke-width="2"/></g>`;
 
@@ -27,7 +29,7 @@ export function pieza(tipo, color, numero) {
   const contorno = 'stroke="#172b30" stroke-width=".95" stroke-linejoin="round"';
   let forma;
   if (tipo === "disco") {
-    forma = `<path d="M-8-2v4a8 3.8 0 0 0 16 0v-4Z" fill="${color}" ${contorno}/><path d="M-8-2v4a8 3.8 0 0 0 16 0v-4Z" fill="#000" opacity=".23"/><ellipse cy="-2" rx="8" ry="4.6" fill="${color}" ${contorno}/>`;
+    forma = `<path d="M-8-2v6a8 3.8 0 0 0 16 0v-6Z" fill="${color}" ${contorno}/><path d="M-8-2v6a8 3.8 0 0 0 16 0v-6Z" fill="#000" opacity=".23"/><path d="M-6 3.6q2 2 5 2" fill="none" stroke="#fff" opacity=".32"/><ellipse cy="-2" rx="8" ry="4.2" fill="${color}" ${contorno}/>`;
   } else if (tipo === "cubo") {
     forma = `<path d="m-7-4 7-3 7 3v9L0 8l-7-3Z" fill="${color}" ${contorno}/><path d="m-7-4 7 3 7-3-7-3Z" fill="#fff" opacity=".28"/><path d="M0-1 7-4v9L0 8Z" fill="#000" opacity=".25"/>`;
   } else if (tipo === "menhir") {
@@ -66,65 +68,52 @@ function ocupantes(celda, fichas) {
       const cantidad = dosFilas ? (fila ? piezas.length - 3 : 3) : piezas.length;
       return colocar(
         ((i % 3) - (cantidad - 1) / 2) * (escala * 17),
-        dosFilas ? -7 + fila * 15 : 0,
+        dosFilas ? -7 + fila * 10 : -1,
         escala,
-        p,
+        `<ellipse cx="2" cy="5" rx="8.5" ry="3" fill="#192827" opacity=".34"/>${p}`,
       );
     })
     .join("");
 }
 
-// Centros de las cuatro casillas extremas de cada loseta en la fotografía.
-const esquinasFoto = [
-  [
-    [99, 407],
-    [554, 442],
-    [91, 619],
-    [558, 660],
-  ],
-  [
-    [725, 782],
-    [1186, 836],
-    [733, 1005],
-    [1208, 1060],
-  ],
-  [
-    [717, 46],
-    [1164, 90],
-    [728, 241],
-    [1170, 288],
-  ],
-  [
-    [82, 783],
-    [554, 840],
-    [84, 1003],
-    [561, 1059],
-  ],
-  [
-    [718, 410],
-    [1179, 455],
-    [717, 627],
-    [1192, 674],
-  ],
-  [
-    [119, 56],
-    [556, 94],
-    [114, 248],
-    [558, 293],
-  ],
-];
+// Each printed hex keeps its own terrain details when the board is rearranged.
+const paletas = {
+  F: ["#71b96a", "#36895a"],
+  M: ["#d9d8c8", "#9aa7a7"],
+  A: ["#60c2e8", "#2c91c5"],
+  P: ["#674771", "#392744"],
+  D: ["#ffe578", "#edbc42"],
+};
+const gradientes = Object.entries(paletas)
+  .map(
+    ([t, [claro, oscuro]]) =>
+      `<linearGradient id="tinta-${t}" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${claro}"/><stop offset="1" stop-color="${oscuro}"/></linearGradient>`,
+  )
+  .join("");
 
-function textura(c) {
-  if (!Number.isInteger(c.local) || !esquinasFoto[c.loseta - 1]) return "";
-  const [a, b, d, e] = esquinasFoto[c.loseta - 1];
-  const col = Math.floor(c.local / 3),
-    u = col / 5;
-  const v = (c.local % 3) / 2 + ((col % 2) - u) / 4;
-  const [x, y] = [0, 1].map(
-    (k) => (1 - v) * ((1 - u) * a[k] + u * b[k]) + v * ((1 - u) * d[k] + u * e[k]),
-  );
-  const escala = 53 / (((1 - u) * (d[1] - a[1])) / 2 + (u * (e[1] - b[1])) / 2);
-  return `<g clip-path="url(#recorte-hex)"><use href="#foto-losetas" transform="rotate(${c.girada ? 180 : 0}) scale(${escala}) translate(${-x} ${-y})"/></g>`;
+function paisaje(c) {
+  let semilla = 17 + (c.loseta || 1) * 131 + (c.local ?? c.i) * 73;
+  const azar = () => (semilla = (Math.imul(1664525, semilla) + 1013904223) >>> 0) / 4294967296;
+  const cantidad = { F: 30, M: 7, P: 8, D: 6, A: 10 }[c.terreno];
+  const detalles = [];
+  for (let i = 0; i < cantidad; i++) {
+    const x = azar() * 48 - 24,
+      y = azar() * 42 - 21;
+    const escala = (0.32 + azar() * (c.terreno === "F" ? 0.85 : 0.46)).toFixed(2);
+    const motivo = c.terreno === "F" ? "arbol" : "terreno-" + c.terreno;
+    detalles.push({
+      y,
+      svg: colocar(x.toFixed(1), y.toFixed(1), escala, `<use href="#${motivo}"/>`),
+    });
+  }
+  if (c.terreno === "P" || (c.terreno === "A" && azar() > .55)) {
+    const motivo = c.terreno === "P" ? "matorral" : "isla";
+    detalles.push({ y: 1, svg: colocar(-7, 1, .95, `<use href="#${motivo}"/>`) });
+  }
+  return `<g clip-path="url(#recorte-hex)" pointer-events="none"><g transform="scale(${c.girada ? -1 : 1} 1)">${detalles
+    .sort((a, b) => a.y - b.y)
+    .map((d) => d.svg)
+    .join("")}</g></g>`;
 }
 
 function escapar(texto) {
@@ -138,14 +127,22 @@ function escapar(texto) {
 export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos } = {}) {
   const quien = (j) => apodos?.[j] || nombres[j];
   const alto = Math.sqrt(3) * 28;
-  const contenido = mapa
+  function profundidad(c) {
+    const col = c.i % 12;
+    return 0.118 * 42 * col + 0.67 * alto * (Math.floor(c.i / 12) + (col % 2) / 2);
+  }
+  const superficie = "matrix(.985 .118 -.174 .67 0 0)";
+  const contenido = [...mapa]
+    .sort((a, b) => profundidad(a) - profundidad(b))
     .map((c) => {
       const f = fichas?.[c.i] || [];
       const col = c.i % 12;
       const fila = Math.floor(c.i / 12);
       const x = 32 + 42 * col;
       const y = 4 + alto * (fila + 0.5 + (col % 2) * 0.5);
-      const ocupado = c.estructura || f.length;
+      const px = 87 + 0.985 * x - 0.174 * y;
+      const py = 14 + 0.118 * x + 0.67 * y;
+      const atenuada = posibles && !posibles[c.i];
       const esOso = c.animal === "oso";
       const animal = c.animal
         ? `<polygon points="${interior}" fill="none" stroke="#fff4dd" stroke-width="2.6"/><polygon points="${interior}" fill="none" stroke="${esOso ? "#272531" : "#d82a34"}" stroke-width="1.8" ${esOso ? 'stroke-dasharray="4 3"' : ""}/>`
@@ -156,15 +153,15 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos } = {})
         ),
       );
       const elegida = c.i === seleccion;
-      return `<g transform="translate(${x.toFixed(2)} ${y.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" aria-pressed="${elegida}" aria-label="${etiqueta}">
-      <title>${etiqueta}</title><polygon points="${hex}" fill="${fondos[c.terreno]}" stroke="#f7f1e4" stroke-width="1.15"/>
-      ${textura(c) || (ocupado ? "" : `<use href="#terreno-${c.terreno}" transform="translate(${(c.i % 3) * 1.3 - 1.3} -2)"/>`)}
+      return `<g transform="translate(${px.toFixed(2)} ${py.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" aria-pressed="${elegida}" aria-label="${etiqueta}">
+      <title>${etiqueta}</title><g transform="${superficie}"><polygon transform="translate(1 4)" points="${hex}" fill="#564b39" stroke="#362f25" stroke-width=".8"/><polygon points="${hex}" fill="url(#tinta-${c.terreno})" stroke="#f7f1e4" stroke-width="1.15"/>
+      ${paisaje(c)}
       ${animal}${posibles && !posibles[c.i] ? `<polygon points="${hex}" fill="#11242b" class="fuera-pista" opacity=".77"/>` : ""}
       ${elegida ? `<polygon points="${hexagono(26.5)}" fill="none" stroke="#15272b" stroke-width="3.2"/><polygon points="${hexagono(26.5)}" fill="none" stroke="white" stroke-width="1.5"/>` : ""}
-      ${ocupantes(c, f)}
+      
       ${c.esquina ? `<text class="num" x="-10" y="-13" text-anchor="middle">${c.loseta}</text>` : ""}
-      <text class="coord" y="19" text-anchor="middle">${coordenada(c.i)}</text></g>`;
+      </g><text class="coord" x="-2" y="13.8" text-anchor="middle">${coordenada(c.i)}</text><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f)}</g></g>`;
     })
     .join("");
-  return `<svg class="mapa" viewBox="0 0 526 471" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath><image id="foto-losetas" href="/cryptid-losetas.jpg" width="1290" height="1135"/>${motivos}</defs>${contenido}</svg>`;
+  return `<svg class="mapa" viewBox="0 0 611 398" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}</svg>`;
 }

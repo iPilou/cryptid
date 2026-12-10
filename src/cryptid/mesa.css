@@ -302,7 +302,7 @@
 .cuaderno .mapa [data-celda] {
   cursor: pointer;
 }
-.cuaderno .mapa [data-celda]:hover > polygon:first-of-type {
+.cuaderno .mapa [data-celda]:is(:hover, :focus-visible) > g:first-of-type > polygon:nth-of-type(2) {
   stroke: white;
   stroke-width: 2.5px;
 }
@@ -338,7 +338,10 @@
   margin-top: 6px;
 }
 .cuaderno .herramientas button {
-  font-size: 12px;
+  min-height: 44px;
+  min-width: 44px;
+  border-radius: 8px;
+  font-size: 13px;
 }
 .cuaderno .herramientas [aria-pressed="true"] {
   border-color: var(--gold);
@@ -627,12 +630,12 @@
   overflow: hidden;
 }
 .cuaderno .marco .mapa {
-  transform: perspective(1650px) rotateX(15deg);
-  transform-origin: center center;
-  filter: drop-shadow(0 3px 1px #071717);
+  filter: drop-shadow(0 7px 5px #07171788);
 }
 .cuaderno .marco {
-  padding: 4px 2.5% 7px;
+  padding: 6px 1% 12px;
+  background: radial-gradient(ellipse at 42% 38%, #365348, #203b34 64%, #162d29);
+  border-radius: 12px;
 }
 .cuaderno .directorio {
   display: grid;
@@ -673,8 +676,9 @@
   color: #183839;
 }
 .cuaderno .herramientas [aria-pressed="true"] {
+  background: #f3cb79;
   border-color: #f3cb79;
-  color: #f3cb79;
+  color: #1d3129;
 }
 .cuaderno .invitacion {
   display: flex;
