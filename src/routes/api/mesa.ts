@@ -7,6 +7,8 @@ import {
   sentar,
   listarMesas,
   salirMesa,
+  cerrarMesa,
+  cerrarTodas,
 } from "@/cryptid/sala.server";
 
 function json(body: unknown, status = 200) {
@@ -41,6 +43,8 @@ const handle = ({ request }: { request: Request }) => {
     if (body.op === "consultar") return entrarMesa(body.codigo, body.id);
     if (body.op === "estado") return estadoMesa(body.codigo, body.ficha);
     if (body.op === "salir") return salirMesa(body.codigo, body.ficha);
+    if (body.op === "cerrar") return cerrarMesa(body.codigo, body.ficha);
+    if (body.op === "cerrar-todas") return cerrarTodas();
     if (body.op === "abrir") return abrirMesa(body);
     if (body.op === "sentar") return sentar(body);
     if (body.op === "jugar") return mover(body);
