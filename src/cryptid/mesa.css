@@ -742,11 +742,19 @@
 }
 .cuaderno .ranking li {
   display: grid;
-  grid-template-columns: 1.6rem 1fr auto;
+  grid-template-columns: 4.2rem 1fr auto;
   gap: 8px;
   align-items: baseline;
   padding: 6px 0;
   border-bottom: 1px solid #cbd4c8;
+}
+.cuaderno .ranking .oro span { color: #9a6b10; }
+.cuaderno .ranking .plata span { color: #6e757c; }
+.cuaderno .ranking .bronce span { color: #8d4e28; }
+.cuaderno .ranking li strong:only-of-type,
+.cuaderno .ranking li:not(:has(em:not(:empty))) strong {
+  color: #7d8a84;
+  font-weight: 500;
 }
 .cuaderno .ranking em {
   font-style: normal;

@@ -58,6 +58,8 @@ export function Directorio() {
   ]
     .map(([nombre, victorias]) => ({ nombre, victorias }))
     .sort((a, b) => b.victorias - a.victorias || a.nombre.localeCompare(b.nombre, "es"));
+  const puestos = Array.from({ length: 10 }, (_, indice) => ranking[indice] ?? null);
+  const metal = ["Oro", "Plata", "Bronce"];
   return (
     <section className="directorio" aria-label="Mesas multijugador">
       <h2>Mesas multijugador</h2>
@@ -92,22 +94,21 @@ export function Directorio() {
             </div>
           </div>
         ))}
-      <h2>Ranking</h2>
+      <h2>Top 10</h2>
       <p>Las máquinas no puntúan. Solo suma si el nombre coincide, letra a letra.</p>
-      {!ranking.length && <p>Todavía no hay victorias de personas.</p>}
-      {ranking.length > 0 && (
-        <ol className="ranking">
-          {ranking.map((fila, indice) => (
-            <li key={fila.nombre}>
-              <span>{indice + 1}</span>
-              <strong>{fila.nombre}</strong>
-              <em>
-                {fila.victorias} {fila.victorias === 1 ? "victoria" : "victorias"}
-              </em>
-            </li>
-          ))}
-        </ol>
-      )}
+      <ol className="ranking">
+        {puestos.map((fila, indice) => (
+          <li key={indice} className={indice < 3 ? ["oro", "plata", "bronce"][indice] : ""}>
+            <span>{indice < 3 ? metal[indice] : indice + 1}</span>
+            <strong>{fila ? fila.nombre : "Esperando clasificado"}</strong>
+            <em>
+              {fila
+                ? `${fila.victorias} ${fila.victorias === 1 ? "victoria" : "victorias"}`
+                : ""}
+            </em>
+          </li>
+        ))}
+      </ol>
       <h2>Partidas terminadas</h2>
       {!mesas.some((m) => m.estado === "Terminada") && <p>Todavía no hay resultados.</p>}
       {mesas

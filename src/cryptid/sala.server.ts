@@ -184,23 +184,32 @@ async function archivar(codigo: string, doc: Doc) {
     clave = "historiadepartidas-" + id;
   if (await leerDocumento(clave)) return;
   const p = doc.partida;
-  await escribirMesa(clave, {
-    id,
-    nombre: tituloMesa(codigo, doc),
-    fichas: [],
-    partida: {
-      n: p.n,
-      fase: "fin",
-      victoria: p.victoria,
-      apodos: p.apodos,
-      resultado: p.resultado || {
-        jugadores: p.apodos,
-        ganador: p.apodos[p.victoria],
-        ganadorMaquina: new Set<number>(p.maquinas || []).has(Number(p.victoria)),
+  try {
+    await escribirMesa(clave, {
+      id,
+      nombre: tituloMesa(codigo, doc),
+      fichas: [],
+      partida: {
+        n: p.n,
+        fase: "fin",
+        victoria: p.victoria,
+        apodos: p.apodos,
+        resultado: p.resultado || {
+          jugadores: p.apodos,
+          ganador: p.apodos[p.victoria],
+          ganadorMaquina: new Set<number>(p.maquinas || []).has(Number(p.victoria)),
+        },
+        maquinas: p.maquinas || [],
       },
-      maquinas: p.maquinas || [],
-    },
-  });
+    });
+  } catch (error) {
+    if (!(await leerDocumento(clave))) throw error;
+  }
+}
+
+async function guardarHistoria(codigo: string, doc: Doc) {
+  if (codigo.startsWith("historiadepartidas-") || doc.partida.fase !== "fin") return;
+  await archivar(codigo, doc);
 }
 async function eliminarMesa(codigo: string, doc: Doc) {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
@@ -258,6 +267,8 @@ export async function listarMesas() {
     const ganoMaquina =
       doc.partida.resultado?.ganadorMaquina ??
       (doc.partida.victoria != null && maquinas.has(Number(doc.partida.victoria)));
+    if (doc.partida.fase === "fin" && !codigo.startsWith("historiadepartidas-"))
+      await guardarHistoria(codigo, doc);
     if (doc.partida.fase !== "fin" || doc.partida.victoria != null)
       mesas.push({
         id: idPublico(codigo, doc),
@@ -587,6 +598,7 @@ export async function completarMesa(entrada: {
     anotarResultado(doc);
   }
   await escribirMesa(codigo, doc);
+  await guardarHistoria(codigo, doc);
   return responder(doc, codigo, asiento.color, entrada.ficha!);
 }
 export async function observarMesa(id: string, codigoEntrada?: string) {
@@ -646,5 +658,6 @@ export async function mover(entrada: {
     anotarResultado(doc);
   }
   await escribirMesa(codigo, doc);
+  await guardarHistoria(codigo, doc);
   return responder(doc, codigo, asiento.color, entrada.ficha);
 }
