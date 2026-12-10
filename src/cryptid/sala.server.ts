@@ -363,17 +363,54 @@ export async function salirMesa(codigoEntrada: string, ficha: string) {
   const doc = codigo && (await leerMesa(codigo));
   const asiento = doc && doc.fichas.find((f) => f.ficha === ficha);
   if (!doc || !asiento) fallo("Este asiento ya no está disponible.");
-  if (
-    doc.partida.fase !== "inicio" ||
-    doc.partida.apertura !== 0 ||
-    doc.fichas.length === doc.partida.n
-  )
-    return { liberado: false };
+  // Siempre se puede salir: se libera el asiento.
   doc.fichas = doc.fichas.filter((f) => f !== asiento);
   doc.partida.apodos[asiento.color] = coloresJugador[asiento.color].nombre;
   if (!doc.fichas.length) doc.partida.fase = "fin";
   await escribirMesa(codigo, doc);
   return { liberado: true };
+}
+
+export async function cerrarMesa(codigoEntrada: string, ficha: string) {
+  const codigo = codigoMesa(codigoEntrada);
+  const doc = codigo && (await leerMesa(codigo));
+  const asiento = doc && doc.fichas.find((f) => f.ficha === ficha);
+  if (!doc || !asiento) fallo("Este asiento ya no está disponible.");
+  if (asiento.color !== 0) fallo("Solo el creador de la mesa puede cerrarla para siempre.");
+  doc.partida.fase = "fin";
+  doc.fichas = [];
+  await escribirMesa(codigo, doc);
+  return { cerrada: true };
+}
+
+export async function cerrarTodas() {
+  const codigos: string[] = [];
+  if (process.env.BLOB_READ_WRITE_TOKEN) {
+    let cursor: string | undefined;
+    do {
+      const pagina = await list({ prefix: "mesas/", cursor, limit: 16 });
+      for (const b of pagina.blobs.filter((x) => x.pathname.endsWith(".json"))) {
+        codigos.push(b.pathname.slice(6, -5));
+      }
+      cursor = pagina.hasMore ? pagina.cursor : undefined;
+    } while (cursor);
+  } else {
+    const sql = await getSql();
+    await ensure(sql);
+    const registros = await sql.query<{ codigo: string }>("SELECT codigo FROM cryptid_mesas");
+    codigos.push(...registros.map((r) => r.codigo));
+  }
+  let cerradas = 0;
+  for (const codigo of codigos) {
+    const doc = await leerMesa(codigo);
+    if (doc && doc.partida.fase !== "fin") {
+      doc.partida.fase = "fin";
+      doc.fichas = [];
+      await escribirMesa(codigo, doc);
+      cerradas++;
+    }
+  }
+  return { cerradas };
 }
 
 export async function estadoMesa(codigoEntrada: string, ficha: string) {
