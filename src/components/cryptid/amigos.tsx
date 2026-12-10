@@ -79,7 +79,6 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
   const [ampliar, setAmpliar] = useState(false);
   const [marcar, setMarcar] = useState(false);
   const [vista, setVista] = useState<"2d" | "3d">("3d");
-  const [detalles, setDetalles] = useState(true);
   const [nivelMaquina, setNivelMaquina] = useState<"facil" | "media" | "dificil">("media");
   const [ocupado, setOcupado] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -506,7 +505,6 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
                 fichas: publica.fichas,
                 apodos: publica.apodos,
                 modo: vista,
-                detalles,
               }),
             }}
           />
@@ -515,9 +513,6 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
         <button onClick={() => setAmpliar(!ampliar)}>{ampliar ? "Ajustar" : "Ampliar"}</button>
         <button type="button" aria-pressed={vista === "3d"} onClick={() => setVista(vista === "3d" ? "2d" : "3d")}>
           {vista === "3d" ? "Vista 2D" : "Vista 3D"}
-        </button>
-        <button type="button" aria-pressed={detalles} onClick={() => setDetalles((valor) => !valor)}>
-          {detalles ? "Ocultar detalles" : "Mostrar detalles"}
         </button>
         <button onClick={() => salir()}>Salir</button>
       </section>
@@ -555,7 +550,6 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
     apodos: publica.apodos,
     posibles: marcar ? sala.pista.si : null,
     modo: vista,
-    detalles,
   });
   const otros = publica.asientos.filter((asiento) => asiento.color !== yo && asiento.ocupado);
   const faltan = publica.asientos
@@ -647,14 +641,6 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               onClick={() => setVista((valor) => (valor === "3d" ? "2d" : "3d"))}
             >
               {vista === "3d" ? "Vista 2D" : "Vista 3D"}
-            </button>
-            <button
-              type="button"
-              className="pildora"
-              aria-pressed={detalles}
-              onClick={() => setDetalles((valor) => !valor)}
-            >
-              {detalles ? "Ocultar detalles" : "Mostrar detalles"}
             </button>
           </div>
         </div>

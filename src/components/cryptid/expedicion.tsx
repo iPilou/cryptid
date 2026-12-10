@@ -156,7 +156,6 @@ export function Expedicion() {
   const [ampliar, setAmpliar] = useState(false);
   const [guiaAbierta, setGuiaAbierta] = useState(false);
   const [vistaMapa, setVistaMapa] = useState<"2d" | "3d">("3d");
-  const [detalles, setDetalles] = useState(true);
   const [numero, setNumero] = useState("");
   const [aviso, setAviso] = useState("");
   const [listo, setListo] = useState(false);
@@ -238,7 +237,6 @@ export function Expedicion() {
     seleccion: partida?.fase === "fin" ? (partida.busqueda ?? -1) : seleccion,
     posibles: marcar && partida ? partida.catalogo[partida.pistas[0]].si : null,
     modo: vistaMapa,
-    detalles,
   };
   const mapaHtml = enMesa && partida ? dibujar(partida.mapa, mapaOpciones) : "";
 
@@ -495,13 +493,6 @@ export function Expedicion() {
                     onClick={() => setVistaMapa((valor) => (valor === "3d" ? "2d" : "3d"))}
                   >
                     {vistaMapa === "3d" ? "Vista 2D" : "Vista 3D"}
-                  </button>
-                  <button
-                    type="button"
-                    aria-pressed={detalles}
-                    onClick={() => setDetalles((valor) => !valor)}
-                  >
-                    {detalles ? "Ocultar detalles" : "Mostrar detalles"}
                   </button>
                 </div>
               </div>
