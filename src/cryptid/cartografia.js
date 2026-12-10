@@ -30,8 +30,8 @@ function borde(color) {
   const b = parseInt(hex.slice(4, 6), 16);
   const luz = (r * 299 + g * 587 + b * 114) / 1000;
   return luz < 90
-    ? 'stroke="#f6f1e4" stroke-width="1.55" stroke-linejoin="round"'
-    : 'stroke="#1a2420" stroke-width="1.25" stroke-linejoin="round"';
+    ? 'stroke="#f4efe2" stroke-width="2.35" stroke-linejoin="round"'
+    : 'stroke="#121816" stroke-width="2.05" stroke-linejoin="round"';
 }
 
 export function pieza(tipo, color, numero) {
@@ -67,27 +67,36 @@ function criatura() {
   return `<g class="criatura"><ellipse cx="1" cy="8" rx="11" ry="3.4" fill="#06261c" opacity=".4"/><path d="M-12 5c1-7 6-12 12-14 1 4 1 7-1 10 5-1 9 2 9 6-5 3-13 3-20-2z" fill="#217a48"/><path d="M-2-8c2-5 7-7 11-4-3 1-5 3-6 6" fill="#145c34"/><path d="M6-9c2-4 6-4 7 0-3 0-5 1-6 3" fill="#145c34"/><circle cx="4" cy="-6" r="1.15" fill="#ffe56a"/><circle cx="7.4" cy="-5.6" r="1.15" fill="#ffe56a"/></g>`;
 }
 function ocupantes(celda, fichas, mostrarCriatura) {
-  const piezas = [];
-  for (const f of fichas) piezas.push(f);
+  const discos = fichas.filter((f) => f.si);
+  const cubos = fichas.filter((f) => !f.si);
+  const piezas = [...discos, ...cubos];
+  const n = Math.min(piezas.length, 5);
+  const hay = Boolean(celda.estructura);
+  const escala = ([0.9, 0.62, 0.48, 0.44, 0.4][n - 1] || 0.9) * (hay ? 0.88 : 1);
+  const libres = {
+    1: [[0, 0]],
+    2: [[-12, 0], [12, 0]],
+    3: [[-15, 0], [0, 0], [15, 0]],
+    4: [[-11, -10], [11, -10], [-11, 11], [11, 11]],
+    5: [[-13, -10], [0, -10], [13, -10], [-8, 11], [8, 11]],
+  };
+  const junto = {
+    1: [[8, 0]],
+    2: [[3, 0], [14, 0]],
+    3: [[2, -9], [13, -9], [8, 10]],
+    4: [[2, -10], [13, -10], [2, 10], [13, 10]],
+    5: [[1, -11], [9, -11], [16, -11], [5, 10], [13, 10]],
+  };
+  const sitios = [...((hay ? junto : libres)[n] || [])].sort((a, b) => b[1] - a[1]);
   const partes = [];
-  const n = piezas.length;
-  const escala = n <= 1 ? 0.92 : n === 2 ? 0.74 : n === 3 ? 0.64 : 0.54;
-  const dx = celda.estructura ? 5 : 0;
-  const sitios = {
-    1: [[0, 1]],
-    2: [[-9, 1], [9, 1]],
-    3: [[0, -8], [-10, 7], [10, 7]],
-    4: [[-9, -6], [9, -6], [-9, 8], [9, 8]],
-    5: [[0, -9], [-11, -1], [11, -1], [-7, 9], [7, 9]],
-  }[Math.min(Math.max(n, 1), 5)];
-  if (celda.estructura) {
-    partes.push(colocar(n ? -13 : 0, n ? -1 : 1, n ? 0.62 : 0.84, pieza(celda.estructura.tipo, colores[celda.estructura.color])));
+  if (hay) {
+    partes.push(colocar(n ? -13 : 0, 0, n ? 0.52 : 0.78, pieza(celda.estructura.tipo, colores[celda.estructura.color])));
   }
-  piezas.forEach((f, indice) => {
-    const [x, y] = sitios[indice] || sitios[sitios.length - 1];
-    partes.push(colocar(x + dx, y, escala, pieza(f.si ? "disco" : "cubo", tintas[f.jugador], f.jugador + 1)));
+  piezas.slice(0, 5).forEach((f, indice) => {
+    const [x, y] = sitios[indice] || [0, 0];
+    partes.push(colocar(x, y, escala, pieza(f.si ? "disco" : "cubo", tintas[f.jugador], f.jugador + 1)));
   });
-  if (mostrarCriatura) partes.push(colocar(0, -16, 0.7, criatura()));
+  if (mostrarCriatura) partes.push(colocar(hay ? 8 : 0, -16, 0.55, criatura()));
   return partes.join("");
 }
 

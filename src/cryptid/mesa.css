@@ -372,10 +372,10 @@
   pointer-events: none;
 }
 .cuaderno .token {
-  font-size: 7.5px;
+  font-size: 9px;
   fill: white;
-  stroke: #21383b;
-  stroke-width: 1.5px;
+  stroke: #142226;
+  stroke-width: 2px;
 }
 .cuaderno .num {
   font-size: 7px;
