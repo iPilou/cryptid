@@ -87,11 +87,16 @@ export function Leyenda({ avanzada = false }: { avanzada?: boolean }) {
           ))}
           <span>
             <MuestraAnimal tipo="oso" />
-            Oso, negro discontinuo
+            Oso
           </span>
           <span>
             <MuestraAnimal tipo="puma" />
-            Puma, rojo continuo
+            Puma
+          </span>
+          <span className="pareja">
+            <MuestraAnimal tipo="oso" />
+            <MuestraAnimal tipo="puma" />
+            Oso y puma
           </span>
         </div>
       </section>
@@ -99,21 +104,25 @@ export function Leyenda({ avanzada = false }: { avanzada?: boolean }) {
       <section>
         <h3>A 2 o menos de una estructura o zona animal</h3>
         <div className="claves muestras">
-          <span>
-            <Mini tipo="monolito" color={colores.azul} />
+          <span className="colores">
+            {(["azul", "verde", "blanco", "negro"] as const).map((color) => (
+              <Mini key={color} tipo="monolito" color={colores[color]} />
+            ))}
             Monolito
           </span>
-          <span>
-            <Mini tipo="cabaña" color={colores.verde} />
+          <span className="colores">
+            {(["azul", "verde", "blanco", "negro"] as const).map((color) => (
+              <Mini key={color} tipo="cabaña" color={colores[color]} />
+            ))}
             Cabaña
           </span>
           <span>
             <MuestraAnimal tipo="oso" />
-            Osos, borde negro
+            Oso
           </span>
           <span>
             <MuestraAnimal tipo="puma" />
-            Pumas, borde rojo
+            Puma
           </span>
         </div>
       </section>

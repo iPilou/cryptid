@@ -3,7 +3,6 @@ import {
   ArrowLeft,
   ArrowRight,
   BookOpen,
-  Compass,
   Focus,
   History,
   Search,
@@ -279,10 +278,18 @@ export function Expedicion() {
         : partida?.turno === 0 && partida.fase === "turno" && seleccion >= 0
           ? seleccion
           : -1;
+  const colocarCubo = Boolean(partida && partida.turno === 0 && partida.fase === "cubo");
   const mapaOpciones = {
     fichas: partida?.fichas,
     seleccion: partida?.fase === "fin" ? (partida.busqueda ?? -1) : seleccion,
-    posibles: marcar && partida ? partida.catalogo[partida.pistas[0]].si : null,
+    posibles: colocarCubo
+      ? partida!.catalogo[partida!.pistas[0]].si.map(
+          (vale: boolean, i: number) => !vale && disponible(partida!, i, 0),
+        )
+      : marcar && partida
+        ? partida.catalogo[partida.pistas[0]].si
+        : null,
+    tinte: colocarCubo ? "cubo" : null,
     modo: vistaMapa,
     marca,
     criatura: partida?.fase === "fin" ? (partida.busqueda ?? -1) : -1,
@@ -307,7 +314,7 @@ export function Expedicion() {
     <div className="cuaderno">
       <header>
         <div className={enMesa || amigosEnJuego ? "marca chica" : "marca"}>
-          <Compass aria-hidden="true" size={23} /> Cryptid
+          <img className="rotulo-nombre" src="/cryptid-rotulo.png" alt="Cryptid" />
         </div>
         <nav aria-label="Herramientas">
           {enMesa && (
@@ -516,7 +523,7 @@ export function Expedicion() {
             <div className="tablero">
               <div className="tapete">
                 <div
-                  className={ampliar ? "marco zoom" : "marco"}
+                  className={(ampliar ? "marco zoom" : "marco") + (colocarCubo ? " cubo" : "")}
                   ref={marco}
                   onScroll={(event) => {
                     scroll.current = {

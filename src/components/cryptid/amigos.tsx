@@ -113,12 +113,17 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
     }
     if (params.has("mesa")) window.history.replaceState(null, "", location.pathname);
     if (!invitacion) return;
+    let dato = null;
     try {
-      const dato = JSON.parse(localStorage.getItem(CLAVE + "." + invitacion) || "null");
+      dato = JSON.parse(localStorage.getItem(CLAVE + "." + invitacion) || "null");
       if (dato?.ficha && dato.codigo) setGuardada(dato);
     } catch {
       /* almacenamiento no disponible */
     }
+    if (params.get("ver") === "1" || !dato?.ficha || !dato.codigo) return;
+    pedir("/api/mesa", { op: "estado", codigo: dato.codigo, ficha: dato.ficha })
+      .then((propia) => ocupar(propia))
+      .catch(() => setAviso("No he podido recuperar tu asiento en esta mesa."));
   }, []);
 
   useEffect(() => {
@@ -589,11 +594,19 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
       : miTurno && publica.fase === "turno" && seleccion >= 0
         ? seleccion
         : -1;
+  const colocarCubo = Boolean(miTurno && publica.fase === "cubo" && sala.pista);
   const mapaHtml = dibujar(publica.mapa, {
     fichas: publica.fichas,
     seleccion,
     apodos: publica.apodos,
-    posibles: marcar ? sala.pista.si : null,
+    posibles: colocarCubo
+      ? sala.pista.si.map(
+          (vale, i) => !vale && !publica.fichas[i]?.some((f) => !f.si || f.jugador === yo),
+        )
+      : marcar
+        ? sala.pista.si
+        : null,
+    tinte: colocarCubo ? "cubo" : null,
     modo: vista,
     marca,
     criatura: publica.fase === "fin" ? (publica.busqueda ?? -1) : -1,
@@ -660,7 +673,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
       <div className="tablero">
         <div className="tapete">
           <div
-            className={ampliar ? "marco zoom" : "marco"}
+            className={(ampliar ? "marco zoom" : "marco") + (colocarCubo ? " cubo" : "")}
             onClick={(event) => {
               const celda = (event.target as HTMLElement).closest?.("[data-celda]");
               if (!celda) return;

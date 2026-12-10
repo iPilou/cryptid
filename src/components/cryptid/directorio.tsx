@@ -12,6 +12,15 @@ type Mesa = {
   ganador?: string;
 };
 
+function asientoPropio(id: string) {
+  try {
+    const dato = JSON.parse(localStorage.getItem("cryptid.mesa.amigos." + id) || "null");
+    return Boolean(dato?.ficha && dato.codigo);
+  } catch {
+    return false;
+  }
+}
+
 export function Directorio() {
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [estado, setEstado] = useState("Consultando mesas…");
@@ -56,11 +65,14 @@ export function Directorio() {
               </p>
             </div>
             <div>
-              {m.jugadores.length < m.plazas && (
+              {asientoPropio(m.id) ? (
+                <a href={`?sala=${m.id}&libre=${+m.libre}`}>Volver a tu asiento</a>
+              ) : m.jugadores.length < m.plazas ? (
                 <a href={`?sala=${m.id}&libre=${+m.libre}`}>Entrar</a>
-              )}
-              {m.jugadores.length === m.plazas && (
-                <a href={`?sala=${m.id}&libre=${+m.libre}`}>Mi asiento</a>
+              ) : (
+                m.jugadores.length === m.plazas && (
+                  <a href={`?sala=${m.id}&libre=${+m.libre}`}>Mesa llena</a>
+                )
               )}
               {m.estado === "En curso" && m.espectadores && (
                 <a href={`?sala=${m.id}&libre=${+m.libre}&ver=1`}>Ver partida</a>

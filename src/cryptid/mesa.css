@@ -79,8 +79,32 @@
   background: #3d5c58;
   border-color: #8aa39c;
 }
-.cuaderno .marca svg {
-  color: var(--gold);
+.cuaderno .marca .rotulo-nombre {
+  width: 150px;
+  height: auto;
+  display: block;
+}
+.cuaderno .marca.chica .rotulo-nombre {
+  width: 112px;
+}
+.cuaderno .ayuda .colores,
+.cuaderno .ayuda .pareja {
+  gap: 1px;
+}
+.cuaderno .pulso {
+  animation: pulso 1.05s ease-in-out infinite;
+}
+.cuaderno .hueco {
+  animation: pulso 1.4s ease-in-out infinite;
+}
+.cuaderno .bestia {
+  animation: paso 0.42s ease-in-out infinite;
+}
+@keyframes pulso {
+  50% { opacity: 0.28; }
+}
+@keyframes paso {
+  50% { transform: translateY(-1.6px); }
 }
 .cuaderno small,
 .cuaderno legend,
@@ -1037,7 +1061,10 @@
   .cuaderno .monstruo .ojo,
   .cuaderno .monstruo .cuerpo,
   .cuaderno .monstruo .cuello,
-  .cuaderno .monstruo .onda {
+  .cuaderno .monstruo .onda,
+  .cuaderno .pulso,
+  .cuaderno .hueco,
+  .cuaderno .bestia {
     animation: none;
   }
 }
