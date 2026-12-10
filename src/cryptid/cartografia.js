@@ -148,118 +148,6 @@ function escapar(texto) {
   })[c]);
 }
 
-function sitio(i, modo, alto) {
-  const col = i % 12;
-  const fila = Math.floor(i / 12);
-  const x = 32 + 42 * col;
-  const y = 4 + alto * (fila + 0.5 + (col % 2) * 0.5);
-  return modo === "2d"
-    ? [x + 40, y + 20]
-    : [87 + 0.985 * x - 0.174 * y, 14 + 0.118 * x + 0.67 * y];
-}
-
-function vecinosDe(i) {
-  const x = (i % 12) + 1;
-  const y = Math.floor(i / 12) + 1;
-  const deltas =
-    x % 2 === 1
-      ? [[-1, -1], [-1, 0], [0, -1], [0, 1], [1, -1], [1, 0]]
-      : [[-1, 0], [-1, 1], [0, -1], [0, 1], [1, 0], [1, 1]];
-  const salida = [];
-  for (const [dx, dy] of deltas) {
-    const nx = x + dx;
-    const ny = y + dy;
-    if (nx >= 1 && nx <= 12 && ny >= 1 && ny <= 9) salida.push((ny - 1) * 12 + (nx - 1));
-  }
-  return salida;
-}
-
-function manadas(mapa, animal) {
-  const queda = new Set(mapa.filter((c) => c.animal === animal).map((c) => c.i));
-  const salida = [];
-  for (const inicio of [...queda]) {
-    if (!queda.has(inicio)) continue;
-    queda.delete(inicio);
-    const grupo = [];
-    const pila = [inicio];
-    while (pila.length) {
-      const actual = pila.pop();
-      grupo.push(actual);
-      for (const vecino of vecinosDe(actual)) {
-        if (!queda.has(vecino)) continue;
-        queda.delete(vecino);
-        pila.push(vecino);
-      }
-    }
-    salida.push(grupo);
-  }
-  return salida;
-}
-
-function recorrido(grupo) {
-  if (grupo.length < 2) return grupo;
-  const queda = new Set(grupo);
-  let actual = [...grupo].sort((a, b) => (a % 12) - (b % 12) || a - b)[0];
-  const orden = [actual];
-  queda.delete(actual);
-  while (queda.size) {
-    const candidatos = vecinosDe(actual).filter((v) => queda.has(v));
-    const bolsa = candidatos.length ? candidatos : [...queda];
-    const [cx, cy] = [actual % 12, Math.floor(actual / 12)];
-    bolsa.sort((a, b) => {
-      const da = (a % 12 - cx) ** 2 + (Math.floor(a / 12) - cy) ** 2;
-      const db = (b % 12 - cx) ** 2 + (Math.floor(b / 12) - cy) ** 2;
-      return da - db;
-    });
-    actual = bolsa[0];
-    orden.push(actual);
-    queda.delete(actual);
-  }
-  return orden.concat(orden.slice(0, -1).reverse());
-}
-
-function figura(animal) {
-  if (animal === "oso") {
-    return `<g class="bestia">
-      <ellipse cx="0" cy="2.4" rx="8.6" ry="4.8" fill="#4a2e1c"/>
-      <ellipse cx="7.2" cy="-1.2" rx="4" ry="3.4" fill="#6b4330"/>
-      <circle cx="5.1" cy="-3.6" r="1.45" fill="#3a2416"/>
-      <circle cx="8.8" cy="-3.4" r="1.45" fill="#3a2416"/>
-      <circle cx="8.4" cy="-1.1" r=".62" fill="#f6e7a8"/>
-      <path d="M-8.2 1.6c-2.6.6-3.6 3.2-1.6 4.2" fill="none" stroke="#2c1a10" stroke-width="1.5" stroke-linecap="round"/>
-      <ellipse cx="-3.4" cy="6.4" rx="2" ry="1.15" fill="#24160e"/>
-      <ellipse cx="2.8" cy="6.4" rx="2" ry="1.15" fill="#24160e"/>
-    </g>`;
-  }
-  return `<g class="bestia">
-    <path d="M-8.5 2.2c1.6-4.4 7.2-5.6 13.2-2.6 2.2 1.1 3.6 2.8 2.4 4.4-2.2 1.8-6 1.4-9.2.6-2.4 1.8-5.2 1.6-6.4-2.4z" fill="#c47a32"/>
-    <path d="M-9.4 2.4c-3.4.8-4.6 2.8-2.6 3.8" fill="none" stroke="#8a4e18" stroke-width="1.45" stroke-linecap="round"/>
-    <ellipse cx="5.6" cy="-1.2" rx="3" ry="2.4" fill="#e0a15a"/>
-    <circle cx="4.3" cy="-2.8" r="1.05" fill="#8a4e18"/>
-    <circle cx="6.8" cy="-2.9" r="1.05" fill="#8a4e18"/>
-    <circle cx="6.6" cy="-1.15" r=".5" fill="#1c140c"/>
-    <ellipse cx="-2.6" cy="5.8" rx="1.7" ry="1" fill="#6b3a12"/>
-    <ellipse cx="3.4" cy="5.8" rx="1.7" ry="1" fill="#6b3a12"/>
-  </g>`;
-}
-
-function andar(mapa, modo, alto) {
-  const trozos = [];
-  for (const animal of ["oso", "puma"]) {
-    for (const grupo of manadas(mapa, animal)) {
-      const orden = recorrido(grupo);
-      const valores = orden
-        .map((i) => sitio(i, modo, alto).map((n) => n.toFixed(1)).join(" "))
-        .join(";");
-      const dur = Math.max(3.6, orden.length * 1.15).toFixed(1);
-      trozos.push(
-        `<g pointer-events="none" class="andar ${animal}">${figura(animal)}<animateTransform attributeName="transform" type="translate" values="${valores}" dur="${dur}s" repeatCount="indefinite" calcMode="linear"/></g>`,
-      );
-    }
-  }
-  return trozos.join("");
-}
-
 /** @param {any[]} mapa @param {{fichas?: any[], seleccion?: number, posibles?: boolean[] | null, apodos?: string[], detalles?: boolean, modo?: "2d"|"3d", pista?: boolean[] | null, marca?: number, criatura?: number, tinte?: string | null}} opciones */
 export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detalles = true, modo = "3d", pista = null, marca = -1, criatura: nido = -1, tinte = null } = {}) {
   const quien = (j) => apodos?.[j] || nombres[j];
@@ -296,9 +184,9 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       ${posibles && posibles[c.i] && tinte === "cubo" ? `<polygon points="${hex}" fill="#f6d48a" class="hueco" opacity=".55"/>` : ""}
       ${atenuada ? `<polygon points="${hex}" fill="#08141a" class="fuera-pista" opacity=".8"/>` : ""}
       ${animal}
-      ${elegida || consultada ? `<polygon points="${anilloSel}" fill="${consultada ? "#f6d48a" : "#fff6d2"}" class="pulso" opacity=".42"/><polygon points="${hexagono(26.8)}" fill="none" stroke="#fffdf6" stroke-width="3.6" class="pulso"/><polygon points="${hexagono(30.5)}" fill="none" stroke="#f3cb79" stroke-width="2.2"/>` : ""}
+      ${elegida || consultada ? `<polygon points="${anilloSel}" fill="${consultada ? "#f6d48a" : "#fff6d2"}" opacity=".42"/><polygon points="${hexagono(26.8)}" fill="none" stroke="#fffdf6" stroke-width="3.6"/><polygon points="${hexagono(30.5)}" fill="none" stroke="#f3cb79" stroke-width="2.2"/>` : ""}
       </g><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f, c.i === nido)}</g>${consultada ? `<g transform="translate(0 -18)">${senal()}</g>` : ""}</g>`;
     })
     .join("");
-  return `<svg class="mapa" viewBox="${encuadre(modo, alto)}" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}${andar(mapa, modo, alto)}</svg>`;
+  return `<svg class="mapa" viewBox="${encuadre(modo, alto)}" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}</svg>`;
 }
