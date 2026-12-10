@@ -27,8 +27,11 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 max(15px, calc((100vw - 1108px) / 2));
-  min-height: 68px;
+  min-height: 76px;
+  padding-top: 10px;
+  padding-bottom: 6px;
   overflow: visible;
+  align-items: flex-end;
   border-bottom: 1px solid var(--line);
   background: #10272a;
 }
@@ -81,15 +84,17 @@
   border-color: #8aa39c;
 }
 .cuaderno .marca .rotulo-nombre {
-  height: 52px;
+  height: 48px;
   width: auto;
   max-width: none;
   flex: 0 0 auto;
   object-fit: contain;
+  object-position: center bottom;
+  overflow: visible;
   display: block;
 }
 .cuaderno .marca.chica .rotulo-nombre {
-  height: 44px;
+  height: 40px;
 }
 .cuaderno .ayuda .colores,
 .cuaderno .ayuda .pareja {
@@ -596,12 +601,14 @@
     padding: 12px 9px 22px;
   }
   .cuaderno header {
-    min-height: 58px;
+    min-height: 64px;
+    padding-top: 8px;
     overflow: visible;
+    align-items: flex-end;
   }
   .cuaderno .marca .rotulo-nombre,
   .cuaderno .marca.chica .rotulo-nombre {
-    height: 40px;
+    height: 36px;
   }
   .cuaderno button.enlace {
     padding: 5px 7px;
