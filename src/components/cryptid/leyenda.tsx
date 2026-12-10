@@ -2,8 +2,15 @@ import { pieza } from "@/cryptid/cartografia.js";
 import { colores } from "@/cryptid/mapa.js";
 
 function Mini({ tipo, color }: { tipo: string; color: string }) {
+  const estructura = tipo === "monolito" || tipo === "cabaña";
   return (
-    <svg viewBox="-12 -14 24 28" width="22" height="26" aria-hidden="true" dangerouslySetInnerHTML={{ __html: pieza(tipo, color) }} />
+    <svg
+      viewBox={estructura ? "-16 -20 32 40" : "-12 -14 24 28"}
+      width={estructura ? 30 : 22}
+      height={estructura ? 36 : 26}
+      aria-hidden="true"
+      dangerouslySetInnerHTML={{ __html: pieza(tipo, color) }}
+    />
   );
 }
 

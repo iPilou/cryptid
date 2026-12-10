@@ -4,7 +4,7 @@
 import { escenarios } from "./escenarios.js";
 
 export const terrenos = { A: "agua", F: "bosque", P: "pantano", M: "montaña", D: "desierto" };
-export const colores = { azul: "#4592dc", verde: "#60b97f", blanco: "#fff7df", negro: "#222829" };
+export const colores = { azul: "#1c6fe6", verde: "#128a3a", blanco: "#fffdf8", negro: "#121616" };
 export const coordenada = (i) => String.fromCharCode(65 + (i % 12)) + (1 + Math.floor(i / 12));
 
 const MAPA = [

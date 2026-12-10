@@ -31,9 +31,11 @@ export function pieza(tipo, color, numero) {
   } else if (tipo === "cubo") {
     forma = `<path d="m-7-4 7-3 7 3v9L0 8l-7-3Z" fill="${color}" ${contorno}/><path d="m-7-4 7 3 7-3-7-3Z" fill="#fff" opacity=".28"/><path d="M0-1 7-4v9L0 8Z" fill="#000" opacity=".25"/>`;
   } else if (tipo === "monolito") {
-    forma = `<path d="m-6-8 3-3h6l3 3v15l-4 3h-5l-3-3Z" fill="${color}" ${contorno}/><path d="m-6-8 3-3h6l3 3-3 3h-6Z" fill="#fff" opacity=".42"/><path d="m3-5 3-3v15l-3 3Z" fill="#000" opacity=".28"/>`;
+    const cuerpo = "m-7-10 3.4-3.4h7.2l3.4 3.4v18l-4.6 3.6h-6.2l-3.2-3.6Z";
+    forma = `<path d="${cuerpo}" fill="none" stroke="#f7f3e6" stroke-width="4.4" stroke-linejoin="round"/><path d="${cuerpo}" fill="${color}" stroke="#101614" stroke-width="2.15" stroke-linejoin="round"/><path d="m-7-10 3.4-3.4h7.2l3.4 3.4-3.4 3.2h-7.2Z" fill="#fff" opacity=".22"/><path d="m3.6-6.6 3.4-3.4v18l-3.4 3.4Z" fill="#000" opacity=".34"/>`;
   } else {
-    forma = `<path d="M-8 7 0-12 9 6 2 10Z" fill="${color}" ${contorno}/><path d="m0-12 9 18-7 4Z" fill="#000" opacity=".25"/><path d="m-8 7 8-19 2 22Z" fill="#fff" opacity=".12"/>`;
+    const cuerpo = "M-10 8 0-15 11 7 2.6 12Z";
+    forma = `<path d="${cuerpo}" fill="none" stroke="#f7f3e6" stroke-width="4.4" stroke-linejoin="round"/><path d="${cuerpo}" fill="${color}" stroke="#101614" stroke-width="2.15" stroke-linejoin="round"/><path d="m0-15 11 22-8.4 5Z" fill="#000" opacity=".32"/><path d="m-10 8 10-23 2.4 27Z" fill="#fff" opacity=".16"/>`;
   }
   return numero == null ? forma : forma + `<text class="token" y="${tipo === "disco" ? 0.6 : 4.3}" text-anchor="middle">${numero}</text>`;
 }
@@ -62,7 +64,7 @@ function ocupantes(celda, fichas, mostrarCriatura) {
   const partes = [];
   const sombra = `<ellipse cx="1" cy="6" rx="8" ry="2.6" fill="#192827" opacity=".35"/>`;
   if (celda.estructura) {
-    partes.push(colocar(-13, 3, 0.62, `${sombra}${pieza(celda.estructura.tipo, colores[celda.estructura.color])}`));
+    partes.push(colocar(-12, 2, 0.96, `${sombra}${pieza(celda.estructura.tipo, colores[celda.estructura.color])}`));
   }
   const escala = fichas.length > 3 ? 0.74 : 0.88;
   discos.forEach((f, indice) => {
