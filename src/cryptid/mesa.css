@@ -787,7 +787,169 @@
 .cuaderno .leyenda .animal.puma {
   border: 2px solid #d21b28;
 }
-.cuaderno .herramientas{flex-wrap:wrap}
+.cuaderno .turno .preguntas {
+  grid-template-columns: 1fr;
+}
+.cuaderno .escena {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 8px;
+  height: 96px;
+  margin-top: 10px;
+  padding: 8px 10px;
+  overflow: hidden;
+  border-radius: 10px;
+  background: linear-gradient(#1a4544, #10282c);
+}
+.cuaderno .escena .hitos {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  gap: 6px;
+  min-width: 0;
+}
+.cuaderno .escena .suelo {
+  display: block;
+  width: 34px;
+  height: 26px;
+  border-radius: 9px 9px 3px 3px;
+  box-shadow: inset 0 -6px 0 #00000022;
+}
+.cuaderno .escena .fichita {
+  display: block;
+  width: 26px;
+  height: 30px;
+}
+.cuaderno .escena .animal {
+  display: block;
+  width: 22px;
+  height: 18px;
+  margin-bottom: 2px;
+  border-radius: 4px;
+  background: #efe2b8;
+  box-sizing: border-box;
+}
+.cuaderno .escena .animal.oso {
+  border: 2px dashed #171513;
+}
+.cuaderno .escena .animal.puma {
+  border: 2px solid #d21b28;
+}
+.cuaderno .escena .pasos {
+  display: flex;
+  gap: 4px;
+  margin: 0 2px 8px;
+}
+.cuaderno .escena .pasos i {
+  display: block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #f3cb79;
+}
+.cuaderno .escena .tacha {
+  position: absolute;
+  left: -4px;
+  right: -4px;
+  top: 8px;
+  height: 4px;
+  border-radius: 4px;
+  background: #d94743;
+  transform: rotate(-16deg);
+}
+.cuaderno .monstruo {
+  width: 64px;
+  height: 52px;
+  flex: none;
+  transform-origin: 70% 80%;
+  animation: esconder 3.2s ease-in-out infinite;
+}
+.cuaderno .escena[data-radio="1"]:not(.niega) .monstruo {
+  animation-name: cerca;
+}
+.cuaderno .escena[data-radio="2"]:not(.niega) .monstruo,
+.cuaderno .escena[data-radio="3"]:not(.niega) .monstruo {
+  animation-name: acercar;
+}
+.cuaderno .escena.niega .monstruo {
+  animation-name: huir;
+}
+.cuaderno .escena.niega .hitos {
+  opacity: 0.72;
+}
+.cuaderno .monstruo .ojo {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: parpadeo 3.4s infinite;
+}
+@keyframes esconder {
+  0%,
+  100% {
+    transform: translate(8px, 6px) scale(0.9);
+    opacity: 0.35;
+  }
+  30% {
+    transform: translate(-28px, 0) scale(1);
+    opacity: 1;
+  }
+  62% {
+    transform: translate(-62px, -2px) scale(1);
+    opacity: 1;
+  }
+}
+@keyframes cerca {
+  0% {
+    transform: translate(22px, 4px);
+    opacity: 0.4;
+  }
+  60%,
+  100% {
+    transform: translate(-6px, 0);
+    opacity: 1;
+  }
+}
+@keyframes acercar {
+  0% {
+    transform: translate(30px, 6px);
+    opacity: 0.35;
+  }
+  70%,
+  100% {
+    transform: translate(0, 0);
+    opacity: 1;
+  }
+}
+@keyframes huir {
+  0%,
+  20% {
+    transform: translate(-10px, 0);
+  }
+  100% {
+    transform: translate(18px, 5px);
+  }
+}
+@keyframes parpadeo {
+  0%,
+  46%,
+  52%,
+  100% {
+    transform: scaleY(1);
+  }
+  49% {
+    transform: scaleY(0.15);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cuaderno .monstruo,
+  .cuaderno .monstruo .ojo {
+    animation: none;
+  }
+}
+.cuaderno .herramientas {
+  flex-wrap: wrap;
+}
 .cuaderno .modo-mesa {
   display: grid;
   grid-template-columns: 1fr 1fr;

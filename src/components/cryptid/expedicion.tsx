@@ -24,6 +24,7 @@ import { decidir } from "@/cryptid/rivales.js";
 import { Directorio } from "@/components/cryptid/directorio";
 import { Amigos } from "@/components/cryptid/amigos";
 import { Leyenda } from "@/components/cryptid/leyenda";
+import { EscenaPista } from "@/components/cryptid/escena-pista";
 import "@/cryptid/mesa.css";
 
 const CLAVE = "cryptid.cuaderno.1";
@@ -535,6 +536,7 @@ export function Expedicion() {
                 <div className={mia?.negativa ? "carta negra" : "carta"}>
                   <small>Tu pista</small>
                   <p className="pista">{mia?.texto}</p>
+                  {mia?.texto ? <EscenaPista texto={mia.texto} /> : null}
                 </div>
                 <section className="turno">
                   <small role="status">
@@ -588,7 +590,36 @@ export function Expedicion() {
                           ))}
                         </div>
                       )}
-                      {partida.turno === 0 && (
+                      {partida.turno === 0 && partida.fase === "turno" && !elegida && (
+                        <p className="nota">Elige una casilla para buscar ahí o preguntar a un rival.</p>
+                      )}
+                      {partida.turno === 0 && partida.fase === "turno" && elegida && (
+                        <div className="preguntas">
+                          {nombres.slice(1, partida.n).map((nombre, indice) => {
+                            const jugador = indice + 1;
+                            const libre = disponible(partida, seleccion, jugador);
+                            return (
+                              <button
+                                key={nombre}
+                                type="button"
+                                disabled={!libre}
+                                onClick={() => aplicar({ tipo: "preguntar", i: seleccion, jugador })}
+                              >
+                                Preguntar a {nombre}
+                              </button>
+                            );
+                          })}
+                          <button
+                            type="button"
+                            className="primario"
+                            disabled={!puedeBuscar}
+                            onClick={() => aplicar({ tipo: "buscar", i: seleccion })}
+                          >
+                            <Search /> Buscar aquí
+                          </button>
+                        </div>
+                      )}
+                      {partida.turno === 0 && partida.fase !== "turno" && (
                         <div className="preguntas">
                           {puedeColocar && (
                             <button
@@ -604,25 +635,20 @@ export function Expedicion() {
                               Colocar {modoDisco ? "disco" : "cubo"}
                             </button>
                           )}
-                          {puedeBuscar && (
-                            <button
-                              className="primario"
-                              onClick={() => aplicar({ tipo: "buscar", i: seleccion })}
-                            >
-                              <Search /> Buscar aquí
-                            </button>
-                          )}
                         </div>
                       )}
-                      {elegida && !puedeColocar && !puedeBuscar && (
-                        <p className="nota">
-                          {!disponible(partida, seleccion, 0)
-                            ? "Casilla ocupada."
-                            : modoDisco
-                              ? "Elige una casilla de tu pista."
-                              : "Elige una casilla fuera de tu pista."}
-                        </p>
-                      )}
+                      {elegida &&
+                        partida.turno === 0 &&
+                        partida.fase !== "turno" &&
+                        !puedeColocar && (
+                          <p className="nota">
+                            {!disponible(partida, seleccion, 0)
+                              ? "Casilla ocupada."
+                              : modoDisco
+                                ? "Elige una casilla de tu pista."
+                                : "Elige una casilla fuera de tu pista."}
+                          </p>
+                        )}
                     </>
                   )}
                 </section>

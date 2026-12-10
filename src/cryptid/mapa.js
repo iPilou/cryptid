@@ -91,6 +91,18 @@ const LIBRO = [
   ["A 3 o menos de una estructura negra.", "A más de 3 de una estructura negra.", "color", 3, "negro"],
 ];
 
+export function interpretarPista(texto) {
+  const fila = LIBRO.find((pista) => pista[0] === texto || pista[1] === texto);
+  if (!fila) return null;
+  return {
+    negativa: fila[1] === texto,
+    campo: fila[2],
+    radio: fila[3],
+    v1: fila[4],
+    v2: fila[5] ?? null,
+  };
+}
+
 function leer(celda, campo) {
   if (campo === "terreno") return celda.terreno;
   if (campo === "animal") return celda.animal;
