@@ -69,34 +69,25 @@ function criatura() {
 function ocupantes(celda, fichas, mostrarCriatura) {
   const discos = fichas.filter((f) => f.si);
   const cubos = fichas.filter((f) => !f.si);
-  const piezas = [...discos, ...cubos];
-  const n = Math.min(piezas.length, 5);
+  const n = discos.length + cubos.length;
   const hay = Boolean(celda.estructura);
-  const escala = ([0.9, 0.62, 0.48, 0.44, 0.4][n - 1] || 0.9) * (hay ? 0.88 : 1);
-  const libres = {
-    1: [[0, 0]],
-    2: [[-12, 0], [12, 0]],
-    3: [[-15, 0], [0, 0], [15, 0]],
-    4: [[-11, -10], [11, -10], [-11, 11], [11, 11]],
-    5: [[-13, -10], [0, -10], [13, -10], [-8, 11], [8, 11]],
-  };
-  const junto = {
-    1: [[8, 0]],
-    2: [[3, 0], [14, 0]],
-    3: [[2, -9], [13, -9], [8, 10]],
-    4: [[2, -10], [13, -10], [2, 10], [13, 10]],
-    5: [[1, -11], [9, -11], [16, -11], [5, 10], [13, 10]],
-  };
-  const sitios = [...((hay ? junto : libres)[n] || [])].sort((a, b) => b[1] - a[1]);
+  const escala = n > 3 ? 0.74 : 0.88;
+  const x = hay ? 6 : 0;
+  const paso = 6.6;
+  const alto = Math.max(0, discos.length - 1) * paso + cubos.length * 13;
+  const base = alto / 2;
   const partes = [];
   if (hay) {
-    partes.push(colocar(n ? -13 : 0, 0, n ? 0.52 : 0.78, pieza(celda.estructura.tipo, colores[celda.estructura.color])));
+    partes.push(colocar(n ? -12 : 0, 1, n ? 0.58 : 0.8, pieza(celda.estructura.tipo, colores[celda.estructura.color])));
   }
-  piezas.slice(0, 5).forEach((f, indice) => {
-    const [x, y] = sitios[indice] || [0, 0];
-    partes.push(colocar(x, y, escala, pieza(f.si ? "disco" : "cubo", tintas[f.jugador], f.jugador + 1)));
+  discos.forEach((f, indice) => {
+    partes.push(colocar(x, base - indice * paso, escala, pieza("disco", tintas[f.jugador], f.jugador + 1)));
   });
-  if (mostrarCriatura) partes.push(colocar(hay ? 8 : 0, -16, 0.55, criatura()));
+  cubos.forEach((f, indice) => {
+    const y = base - Math.max(0, discos.length - 1) * paso - 12 - indice * 13;
+    partes.push(colocar(x, y, escala, pieza("cubo", tintas[f.jugador], f.jugador + 1)));
+  });
+  if (mostrarCriatura) partes.push(colocar(x, base - alto - 8, 0.62, criatura()));
   return partes.join("");
 }
 
