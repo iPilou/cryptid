@@ -23,6 +23,7 @@ import {
 import { decidir } from "@/cryptid/rivales.js";
 import { Directorio } from "@/components/cryptid/directorio";
 import { Amigos } from "@/components/cryptid/amigos";
+import { Leyenda } from "@/components/cryptid/leyenda";
 import "@/cryptid/mesa.css";
 
 const CLAVE = "cryptid.cuaderno.1";
@@ -528,6 +529,7 @@ export function Expedicion() {
                     {vistaMapa === "3d" ? "Vista 2D" : "Vista 3D"}
                   </button>
                 </div>
+                <Leyenda />
               </div>
               <aside className="panel">
                 <div className={mia?.negativa ? "carta negra" : "carta"}>

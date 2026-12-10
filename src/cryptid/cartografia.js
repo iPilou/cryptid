@@ -13,7 +13,6 @@ function hexagono(radio) {
 }
 
 const hex = hexagono(28);
-const interior = hexagono(24.8);
 const motivos = `
   <g id="arbol"><ellipse cx="1" cy="3" rx="3.6" ry="1.3" fill="#17623d"/><path d="M0-6 -3.4 2 .3 3 3.2 1Z" fill="#1e7144"/><path d="M0-6 .3 3 3.2 1Z" fill="#124b35"/></g>
   <g id="terreno-F"><use href="#arbol" x="-10" y="-3"/><use href="#arbol" x="0" y="-6"/><use href="#arbol" x="9" y="-2"/><use href="#arbol" x="-5" y="3"/><use href="#arbol" x="4" y="5"/></g>
@@ -132,8 +131,8 @@ function escapar(texto) {
   })[c]);
 }
 
-/** @param {any[]} mapa @param {{fichas?: any[], seleccion?: number, posibles?: boolean[] | null, apodos?: string[], detalles?: boolean, modo?: "2d"|"3d"}} opciones */
-export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detalles = true, modo = "3d" } = {}) {
+/** @param {any[]} mapa @param {{fichas?: any[], seleccion?: number, posibles?: boolean[] | null, apodos?: string[], detalles?: boolean, modo?: "2d"|"3d", pista?: boolean[] | null}} opciones */
+export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detalles = true, modo = "3d", pista = null } = {}) {
   const quien = (j) => apodos?.[j] || nombres[j];
   const alto = Math.sqrt(3) * 28;
   function profundidad(c) {
@@ -153,13 +152,18 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       const py = modo === "2d" ? y + 20 : 14 + 0.118 * x + 0.67 * y;
       const atenuada = posibles && !posibles[c.i];
       const esOso = c.animal === "oso";
-      const animal = c.animal ? `<polygon points="${interior}" fill="none" stroke="#fff4dd" stroke-width="2.6"/><polygon points="${interior}" fill="none" stroke="${esOso ? "#272531" : "#d82a34"}" stroke-width="1.8" ${esOso ? 'stroke-dasharray="4 3"' : ""}/>` : "";
+      const anillo = hexagono(26.6);
+      const animal = c.animal
+        ? `<polygon points="${anillo}" fill="none" stroke="#fffaf0" stroke-width="4"/><polygon points="${anillo}" fill="none" stroke="${esOso ? "#16130f" : "#d10f1c"}" stroke-width="2.35" ${esOso ? 'stroke-dasharray="5.5 3.4"' : ""}/>`
+        : "";
       const etiqueta = escapar([describir(c), ...f.map((v) => quien(v.jugador) + " " + (v.si ? "disco" : "cubo"))].join(", "));
       const elegida = c.i === seleccion;
-      return `<g transform="translate(${px.toFixed(2)} ${py.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" aria-pressed="${elegida}" aria-label="${etiqueta}">
+      const marca = pista ? (pista[c.i] ? "si" : "no") : "";
+      return `<g transform="translate(${px.toFixed(2)} ${py.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" data-pista="${marca}" aria-pressed="${elegida}" aria-label="${etiqueta}">
       <title>${etiqueta}</title><g transform="${superficie}"><polygon transform="translate(1 4)" points="${hex}" fill="#564b39" stroke="#362f25" stroke-width=".8"/><polygon points="${hex}" fill="url(#tinta-${c.terreno})" stroke="#f7f1e4" stroke-width="1.15"/>
       ${detalles ? paisaje(c, true) : ""}
-      ${animal}${posibles && !posibles[c.i] ? `<polygon points="${hex}" fill="#11242b" class="fuera-pista" opacity=".77"/>` : ""}
+      ${posibles && !posibles[c.i] ? `<polygon points="${hex}" fill="#11242b" class="fuera-pista" opacity=".77"/>` : ""}
+      ${animal}
       ${elegida ? `<polygon points="${hexagono(26.5)}" fill="none" stroke="#15272b" stroke-width="3.2"/><polygon points="${hexagono(26.5)}" fill="none" stroke="white" stroke-width="1.5"/>` : ""}
       ${c.esquina ? `<text class="num" x="-10" y="-13" text-anchor="middle">${c.loseta}</text>` : ""}
       </g><text class="coord" x="-2" y="13.8" text-anchor="middle">${coordenada(c.i)}</text><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f)}</g></g>`;

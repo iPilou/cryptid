@@ -3,6 +3,7 @@ import { codigoMesa } from "@/cryptid/codigo.js";
 import { coloresJugador } from "@/cryptid/colores-jugador.js";
 import { dibujar } from "@/cryptid/cartografia.js";
 import { coordenada } from "@/cryptid/mapa.js";
+import { Leyenda } from "@/components/cryptid/leyenda";
 
 const CLAVE = "cryptid.mesa.amigos";
 
@@ -544,6 +545,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               }),
             }}
           />
+          <Leyenda />
         </div>
         <p>{publica.historial.at(-1)}</p>
         <button onClick={() => setAmpliar(!ampliar)}>{ampliar ? "Ajustar" : "Ampliar"}</button>
@@ -678,6 +680,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               {vista === "3d" ? "Vista 2D" : "Vista 3D"}
             </button>
           </div>
+          <Leyenda />
         </div>
         <aside className="panel">
           <div className={sala.pista.negativa ? "carta negra" : "carta"}>
