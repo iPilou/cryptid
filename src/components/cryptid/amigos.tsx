@@ -312,21 +312,28 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
       setOcupado(false);
     }
   }
-  async function salir(cerrar = false) {
-    if (ocupado) return;
+  async function salir() {
+    if (!sala) return;
     setOcupado(true);
+    setAviso("");
     try {
-      if (sala?.ficha) {
+      if (sala.ficha) {
         await pedir("/api/mesa", {
-          op: cerrar ? "cerrar" : "salir",
+          op: "salir",
           codigo: sala.codigo,
           ficha: sala.ficha,
         });
         try {
           localStorage.removeItem(CLAVE + "." + sala.id);
-        } catch {}
+        } catch {
+          /* almacenamiento no disponible */
+        }
       }
-      window.location.replace(window.location.pathname);
+      setSala(null);
+      setId("");
+      setGuardada(null);
+      setOcupado(false);
+      window.history.replaceState(null, "", location.pathname);
     } catch (e) {
       setAviso(e instanceof Error ? e.message : "No se pudo salir.");
       setOcupado(false);
@@ -585,11 +592,10 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
         </div>
         <button
           type="button"
-          disabled={ocupado}
           className="enlace"
-          onClick={() => salir(sala.asientos.filter((a) => a.ocupado).length === 1)}
+          onClick={() => salir()}
         >
-          {sala.asientos.filter((a) => a.ocupado).length === 1 ? "Salir y cerrar" : "Salir"}
+          Salir
         </button>
         {!publica.iniciada && publica.completa && (
           <button className="primario" disabled={ocupado} onClick={iniciar}>

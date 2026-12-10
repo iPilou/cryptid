@@ -446,7 +446,12 @@ export async function salirMesa(codigoEntrada: string, ficha: string) {
   const doc = codigo && (await leerMesa(codigo));
   const asiento = doc && doc.fichas.find((f) => f.ficha === ficha);
   if (!doc || !asiento) return { liberado: true };
-  if (doc.fichas.length === 1) fallo("Eres el último jugador. Elige Salir y cerrar.");
+  // Las máquinas no ocupan ficha: si queda una persona, salir cierra la mesa.
+  if (doc.fichas.length === 1) {
+    await archivar(codigo, doc);
+    await eliminarMesa(codigo, doc);
+    return { liberado: true, cerrada: true };
+  }
   doc.fichas = doc.fichas.filter((f) => f !== asiento);
   if (doc.partida.fase !== "fin")
     doc.partida.apodos[asiento.color] = coloresJugador[asiento.color].nombre;
