@@ -1031,6 +1031,64 @@
     animation: none;
   }
 }
+.cuaderno .ayuda {
+  display: grid;
+  gap: 8px;
+  margin-top: 10px;
+  padding-top: 8px;
+  border-top: 1px solid #395450;
+  color: #d7e6de;
+  font-size: 12px;
+}
+.cuaderno .ayuda-titulo {
+  margin: 4px 0 0;
+  font:
+    700 11px/1.2 Inter,
+    sans-serif;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #f3cb79;
+}
+.cuaderno .ayuda h3 {
+  margin: 0 0 4px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #f7f3e7;
+}
+.cuaderno .ayuda .pares {
+  columns: 2;
+  margin: 0;
+  padding-left: 16px;
+}
+.cuaderno .ayuda .pares li {
+  break-inside: avoid;
+  margin: 1px 0;
+}
+.cuaderno .ayuda .inversa {
+  margin: 0;
+  color: #c5d5ce;
+}
+.cuaderno .ayuda .hex {
+  display: block;
+  flex: none;
+  width: 18px;
+  height: 20px;
+  clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+}
+.cuaderno .ayuda .hex.oso {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px #f4efe2;
+}
+.cuaderno .ayuda .hex.puma {
+  background: transparent;
+  box-shadow: inset 0 0 0 2px #d21b28;
+}
+.cuaderno .ayuda .hex.oso {
+  border: 2px dashed #f4efe2;
+}
+.cuaderno .ayuda .hex.puma {
+  border: 2px solid #d21b28;
+}
 .cuaderno .herramientas {
   flex-wrap: wrap;
 }

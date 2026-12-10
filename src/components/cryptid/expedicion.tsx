@@ -24,7 +24,6 @@ import { decidir } from "@/cryptid/rivales.js";
 import { Directorio } from "@/components/cryptid/directorio";
 import { Amigos } from "@/components/cryptid/amigos";
 import { Leyenda } from "@/components/cryptid/leyenda";
-import { EscenaPista } from "@/components/cryptid/escena-pista";
 import "@/cryptid/mesa.css";
 
 const CLAVE = "cryptid.cuaderno.1";
@@ -569,7 +568,6 @@ export function Expedicion() {
                 <div className={mia?.negativa ? "carta negra" : "carta"}>
                   <small>Tu pista</small>
                   <p className="pista">{mia?.texto}</p>
-                  {mia?.texto ? <EscenaPista texto={mia.texto} /> : null}
                 </div>
                 <section className="turno">
                   <small role="status" className={partida.turno === 0 ? "tu-turno" : "turno-ajeno"}>

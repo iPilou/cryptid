@@ -4,7 +4,6 @@ import { coloresJugador } from "@/cryptid/colores-jugador.js";
 import { dibujar } from "@/cryptid/cartografia.js";
 import { coordenada } from "@/cryptid/mapa.js";
 import { Leyenda } from "@/components/cryptid/leyenda";
-import { EscenaPista } from "@/components/cryptid/escena-pista";
 
 const CLAVE = "cryptid.mesa.amigos";
 
@@ -696,7 +695,6 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
           <div className={sala.pista.negativa ? "carta negra" : "carta"}>
             <small>{sala.pista.negativa ? "Tu pista negra" : "Tu pista"}</small>
             <p className="pista">{sala.pista.texto}</p>
-            <EscenaPista texto={sala.pista.texto} />
           </div>
           <div className="carta">
             <small className={miTurno || (publica.fase === "confirma" && publica.consulta?.jugador === yo) ? "tu-turno" : "turno-ajeno"}>
