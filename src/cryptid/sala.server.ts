@@ -76,13 +76,32 @@ function ensure(sql: Sql): Promise<void> {
   return globalRef.__cryptidMesaSchema__;
 }
 
+function repararMaquinas(doc: Doc) {
+  const humanos = new Set(doc.fichas.map((ficha) => ficha.color));
+  const dichas = new Set<number>(
+    (Array.isArray(doc.partida.maquinas) ? doc.partida.maquinas : []).map(Number),
+  );
+  if (!iniciada(doc) || humanos.size + dichas.size >= doc.partida.n) {
+    doc.partida.maquinas = [...dichas];
+    return;
+  }
+  for (let color = 0; color < doc.partida.n; color++) {
+    if (!humanos.has(color)) dichas.add(color);
+  }
+  doc.partida.maquinas = [...dichas];
+}
+
 async function leerMesa(codigo: string): Promise<Doc | null> {
   const doc = await leerDocumento(codigo);
-  if (doc?.partida.mapa && doc.partida.mapa[0]?.local == null) {
-    // Conserva asientos y turnos de mesas anteriores si sus fichas siguen siendo válidas.
+  if (!doc) return null;
+  if (doc.partida.mapa && doc.partida.mapa[0]?.local == null) {
+    const maquinas = doc.partida.maquinas;
+    const marca = doc.partida.iniciada;
+    const apodos = doc.partida.apodos;
     const revisada = recuperarPartida(doc.partida);
-    if (revisada) doc.partida = revisada;
+    if (revisada) doc.partida = { ...revisada, maquinas, iniciada: marca, apodos };
   }
+  repararMaquinas(doc);
   return doc;
 }
 
@@ -592,8 +611,7 @@ export async function mover(entrada: {
   const asiento = doc.fichas.find((ficha) => ficha.ficha === entrada.ficha);
   if (!asiento) fallo("Esta entrada no es de esta mesa.");
   if (!iniciada(doc)) fallo("Hay que iniciar la partida primero.");
-  const maquinas = doc.partida.maquinas?.length || 0;
-  if (doc.fichas.length + maquinas < doc.partida.n) fallo("Aún faltan jugadores.");
+  if (!asientosDe(doc).every((asiento) => asiento.ocupado)) fallo("Aún faltan jugadores.");
   if (doc.partida.fase === "fin") fallo("La partida ya terminó.");
   const confirmar = entrada.movimiento?.tipo === "confirmar";
   if (confirmar) {

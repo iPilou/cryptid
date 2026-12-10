@@ -653,7 +653,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               {asiento.color + 1}
             </span>
             {asiento.nombre}
-            {asiento.maquina ? " · máquina" : asiento.ocupado ? "" : " · falta"}
+            {asiento.maquina ? " · máquina" : asiento.ocupado || publica.iniciada ? "" : " · falta"}
           </span>
         ))}
       </div>
@@ -689,7 +689,6 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               {vista === "3d" ? "Vista 2D" : "Vista 3D"}
             </button>
           </div>
-          <Leyenda avanzada={publica.avanzada} />
         </div>
         <aside className="panel">
           <div className={sala.pista.negativa ? "carta negra" : "carta"}>
@@ -829,6 +828,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
 
           {publica.historial.length ? <p className="resumen">{publica.historial.at(-1)}</p> : null}
         </aside>
+        <Leyenda avanzada={publica.avanzada} />
       </div>
     </>
   );

@@ -182,8 +182,7 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       ${posibles && !posibles[c.i] ? `<polygon points="${hex}" fill="#11242b" class="fuera-pista" opacity=".77"/>` : ""}
       ${animal}
       ${elegida ? `<polygon points="${hexagono(26.5)}" fill="none" stroke="#15272b" stroke-width="3.2"/><polygon points="${hexagono(26.5)}" fill="none" stroke="white" stroke-width="1.5"/>` : ""}
-      ${c.esquina ? `<text class="num" x="-10" y="-13" text-anchor="middle">${c.loseta}</text>` : ""}
-      </g><text class="coord" x="-2" y="13.8" text-anchor="middle">${coordenada(c.i)}</text><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f, c.i === nido)}</g>${c.i === marca ? `<g transform="translate(0 -16)">${senal()}</g>` : ""}</g>`;
+      </g><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f, c.i === nido)}</g>${c.i === marca ? `<g transform="translate(0 -16)">${senal()}</g>` : ""}</g>`;
     })
     .join("");
   return `<svg class="mapa" viewBox="${encuadre(modo, alto)}" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}</svg>`;

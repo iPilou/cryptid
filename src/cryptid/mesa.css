@@ -304,6 +304,13 @@
   gap: 18px;
   align-items: start;
 }
+.cuaderno .tablero > .ayuda {
+  margin-top: 0;
+  padding: 12px;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: #142224;
+}
 .cuaderno .tapete {
   min-width: 0;
   padding: 10px;
@@ -588,6 +595,9 @@
   .cuaderno .panel {
     position: static;
     gap: 7px;
+  }
+  .cuaderno .tablero > .ayuda {
+    order: 3;
   }
   .cuaderno .tapete {
     padding: 4px;

@@ -562,7 +562,6 @@ export function Expedicion() {
                     {vistaMapa === "3d" ? "Vista 2D" : "Vista 3D"}
                   </button>
                 </div>
-                <Leyenda avanzada={partida.avanzada} />
               </div>
               <aside className="panel">
                 <div className={mia?.negativa ? "carta negra" : "carta"}>
@@ -707,6 +706,7 @@ export function Expedicion() {
                 </div>
                 <p className="resumen">{partida.historial.at(-1)}</p>
               </aside>
+              <Leyenda avanzada={partida.avanzada} />
             </div>
           </>
         )}
