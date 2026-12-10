@@ -85,14 +85,6 @@ export function Leyenda({ avanzada = false }: { avanzada?: boolean }) {
               {nombre}
             </span>
           ))}
-          <span>
-            <MuestraAnimal tipo="oso" />
-            Oso
-          </span>
-          <span>
-            <MuestraAnimal tipo="puma" />
-            Puma
-          </span>
           <span className="pareja">
             <MuestraAnimal tipo="oso" />
             <MuestraAnimal tipo="puma" />
@@ -116,6 +108,7 @@ export function Leyenda({ avanzada = false }: { avanzada?: boolean }) {
             ))}
             Cabaña
           </span>
+          <span className="salto" />
           <span>
             <MuestraAnimal tipo="oso" />
             Oso

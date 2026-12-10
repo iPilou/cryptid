@@ -877,6 +877,10 @@
   margin: 0;
   text-transform: none;
 }
+.cuaderno .leyenda .salto {
+  flex-basis: 100%;
+  height: 0;
+}
 .cuaderno .leyenda .claves i,
 .cuaderno .leyenda .animal {
   display: block;
