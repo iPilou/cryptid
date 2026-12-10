@@ -131,8 +131,14 @@ function Opcion({
               checked={valor === id}
               onChange={() => onChange(id)}
             />
-            {etiqueta}
-            {detalle ? <span className="detalle">{detalle}</span> : null}
+            {detalle ? (
+              <span className="doble">
+                {etiqueta}
+                <span className="detalle">{detalle}</span>
+              </span>
+            ) : (
+              etiqueta
+            )}
           </label>
         ))}
       </div>

@@ -488,8 +488,10 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
                         checked={t === tarjetas}
                         onChange={() => setTarjetas(t)}
                       />
-                      {etiqueta}
-                      <span className="detalle">{detalle}</span>
+                      <span className="doble">
+                        {etiqueta}
+                        <span className="detalle">{detalle}</span>
+                      </span>
                     </label>
                   ))}
                 </div>
