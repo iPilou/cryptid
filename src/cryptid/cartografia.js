@@ -24,12 +24,13 @@ const motivos = `
   <g id="terreno-P"><path d="m-12 4 5-3 5 3-6 2Zm13-5 5-3 7 3-5 2Z" fill="#776078"/><g stroke="#c3a246" stroke-width="1.1"><path d="m-8 3-1-8m2 8 2-6m12 2-1-7m2 7 2-5"/></g><path d="m-10-6 2 3m13-5 2 3" stroke="#d79759" stroke-width="2"/></g>`;
 
 export function pieza(tipo, color, numero) {
-  const contorno = 'stroke="#172b30" stroke-width=".95" stroke-linejoin="round"';
   let forma;
   if (tipo === "disco") {
-    forma = `<path d="M-8-2v6a8 3.8 0 0 0 16 0v-6Z" fill="${color}" ${contorno}/><path d="M-8-2v6a8 3.8 0 0 0 16 0v-6Z" fill="#000" opacity=".23"/><path d="M-6 3.6q2 2 5 2" fill="none" stroke="#fff" opacity=".32"/><ellipse cy="-2" rx="8" ry="4.2" fill="${color}" ${contorno}/>`;
+    const cuerpo = "M-9.2-2.2v6.6a9.2 4.4 0 0 0 18.4 0v-6.6";
+    forma = `<path d="${cuerpo}Z" fill="none" stroke="#f7f3e6" stroke-width="4.2" stroke-linejoin="round"/><path d="${cuerpo}Z" fill="${color}" stroke="#101614" stroke-width="1.9" stroke-linejoin="round"/><path d="${cuerpo}Z" fill="#000" opacity=".2"/><path d="M-6.6 4q2.2 2.2 5.4 2" fill="none" stroke="#fff" stroke-width="1.2" opacity=".4"/><ellipse cy="-2.2" rx="9.2" ry="4.6" fill="none" stroke="#f7f3e6" stroke-width="4.2"/><ellipse cy="-2.2" rx="9.2" ry="4.6" fill="${color}" stroke="#101614" stroke-width="1.9"/>`;
   } else if (tipo === "cubo") {
-    forma = `<path d="m-7-4 7-3 7 3v9L0 8l-7-3Z" fill="${color}" ${contorno}/><path d="m-7-4 7 3 7-3-7-3Z" fill="#fff" opacity=".28"/><path d="M0-1 7-4v9L0 8Z" fill="#000" opacity=".25"/>`;
+    const cuerpo = "m-8.2-4.6 8.2-3.4 8.2 3.4v10.4L0 9.4l-8.2-3.6Z";
+    forma = `<path d="${cuerpo}" fill="none" stroke="#f7f3e6" stroke-width="4.2" stroke-linejoin="round"/><path d="${cuerpo}" fill="${color}" stroke="#101614" stroke-width="1.9" stroke-linejoin="round"/><path d="m-8.2-4.6 8.2 3.4 8.2-3.4-8.2-3.4Z" fill="#fff" opacity=".3"/><path d="M0-1.2 8.2-4.6v10.4L0 9.4Z" fill="#000" opacity=".28"/>`;
   } else if (tipo === "monolito") {
     const cuerpo = "m-7-10 3.4-3.4h7.2l3.4 3.4v18l-4.6 3.6h-6.2l-3.2-3.6Z";
     forma = `<path d="${cuerpo}" fill="none" stroke="#f7f3e6" stroke-width="4.4" stroke-linejoin="round"/><path d="${cuerpo}" fill="${color}" stroke="#101614" stroke-width="2.15" stroke-linejoin="round"/><path d="m-7-10 3.4-3.4h7.2l3.4 3.4-3.4 3.2h-7.2Z" fill="#fff" opacity=".22"/><path d="m3.6-6.6 3.4-3.4v18l-3.4 3.4Z" fill="#000" opacity=".34"/>`;
@@ -62,17 +63,24 @@ function ocupantes(celda, fichas, mostrarCriatura) {
   const cubos = [];
   for (const f of fichas) (f.si ? discos : cubos).push(f);
   const partes = [];
-  const sombra = `<ellipse cx="1" cy="6" rx="8" ry="2.6" fill="#192827" opacity=".35"/>`;
+  const sombra = `<ellipse cx="1" cy="7" rx="9" ry="2.8" fill="#192827" opacity=".35"/>`;
+  const total = fichas.length;
+  const escala = total > 4 ? 0.7 : total > 2 ? 0.86 : 1.02;
+  const x = celda.estructura ? 6 : 0;
+  const pasoDisco = 6.4 * escala;
+  const pasoCubo = 9.2 * escala;
+  const separacion = discos.length && cubos.length ? 7 * escala : 0;
+  const alto = Math.max(0, discos.length - 1) * pasoDisco + cubos.length * pasoCubo + separacion;
+  const base = alto / 2;
   if (celda.estructura) {
-    partes.push(colocar(-12, 2, 0.96, `${sombra}${pieza(celda.estructura.tipo, colores[celda.estructura.color])}`));
+    partes.push(colocar(-8, 2, 0.7, `${sombra}${pieza(celda.estructura.tipo, colores[celda.estructura.color])}`));
   }
-  const escala = fichas.length > 3 ? 0.74 : 0.88;
   discos.forEach((f, indice) => {
-    partes.push(colocar(3, 7 - indice * 5.4, escala, `${sombra}${pieza("disco", tintas[f.jugador], f.jugador + 1)}`));
+    partes.push(colocar(x, base - indice * pasoDisco, escala, `${sombra}${pieza("disco", tintas[f.jugador], f.jugador + 1)}`));
   });
   cubos.forEach((f, indice) => {
-    const y = 7 - discos.length * 5.4 - 11 - indice * 8;
-    partes.push(colocar(3, y, escala, `${sombra}${pieza("cubo", tintas[f.jugador], f.jugador + 1)}`));
+    const y = base - Math.max(0, discos.length - 1) * pasoDisco - separacion - indice * pasoCubo;
+    partes.push(colocar(x, y, escala, `${sombra}${pieza("cubo", tintas[f.jugador], f.jugador + 1)}`));
   });
   if (mostrarCriatura) {
     const y = 4 - Math.max(discos.length, 1) * 5.4 - 6;

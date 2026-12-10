@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { coordenada, terrenos } from "@/cryptid/mapa.js";
 import { describir, dibujar, fondos, pieza, tintas } from "@/cryptid/cartografia.js";
+import { coloresJugador } from "@/cryptid/colores-jugador.js";
 import {
   disponible,
   jugar,
@@ -656,7 +657,7 @@ export function Expedicion() {
                                 disabled={!libre || anuncio != null}
                                 onClick={() => preguntarA(jugador)}
                               >
-                                Preguntar a {nombre}
+                                Preguntar a {nombre} ({coloresJugador[jugador].nombre})
                               </button>
                             );
                           })}

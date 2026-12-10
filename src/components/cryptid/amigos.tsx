@@ -805,7 +805,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
                   }
                   onClick={() => actuar({ tipo: "preguntar", i: seleccion, jugador: a.color })}
                 >
-                  Preguntar a {a.nombre}
+                  Preguntar a {a.nombre} ({coloresJugador[a.color].nombre})
                 </button>
               ))}
               <button
