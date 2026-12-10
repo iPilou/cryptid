@@ -33,7 +33,7 @@ const PUMA = [
 ];
 const TERRENO = { W: "A", S: "P", F: "F", M: "M", D: "D" };
 const PIEZAS = ["OW", "TW", "OB", "TB", "OG", "TG", "OD", "TD"];
-const TIPO = { O: "menhir", T: "cabaña" };
+const TIPO = { O: "monolito", T: "cabaña" };
 const COLOR = { W: "blanco", B: "azul", G: "verde", D: "negro" };
 
 const CERCA = Array.from({ length: 108 }, () => [[], [], [], []]);
@@ -81,7 +81,7 @@ const LIBRO = [
   ["A 1 o menos de montaña.", "A más de 1 de montaña.", "terreno", 1, "M"],
   ["A 1 o menos de agua.", "A más de 1 de agua.", "terreno", 1, "A"],
   ["A 1 o menos de cualquier territorio animal.", "A más de 1 de cualquier territorio animal.", "animal", 1, "oso", "puma"],
-  ["A 2 o menos de un menhir.", "A más de 2 de un menhir.", "tipo", 2, "menhir"],
+  ["A 2 o menos de un monolito.", "A más de 2 de un monolito.", "tipo", 2, "monolito"],
   ["A 2 o menos de una cabaña.", "A más de 2 de una cabaña.", "tipo", 2, "cabaña"],
   ["A 2 o menos de territorio de oso.", "A más de 2 de territorio de oso.", "animal", 2, "oso"],
   ["A 2 o menos de territorio de puma.", "A más de 2 de territorio de puma.", "animal", 2, "puma"],

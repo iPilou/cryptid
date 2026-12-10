@@ -31,7 +31,7 @@ export function pieza(tipo, color, numero) {
     forma = `<path d="M-8-2v6a8 3.8 0 0 0 16 0v-6Z" fill="${color}" ${contorno}/><path d="M-8-2v6a8 3.8 0 0 0 16 0v-6Z" fill="#000" opacity=".23"/><path d="M-6 3.6q2 2 5 2" fill="none" stroke="#fff" opacity=".32"/><ellipse cy="-2" rx="8" ry="4.2" fill="${color}" ${contorno}/>`;
   } else if (tipo === "cubo") {
     forma = `<path d="m-7-4 7-3 7 3v9L0 8l-7-3Z" fill="${color}" ${contorno}/><path d="m-7-4 7 3 7-3-7-3Z" fill="#fff" opacity=".28"/><path d="M0-1 7-4v9L0 8Z" fill="#000" opacity=".25"/>`;
-  } else if (tipo === "menhir") {
+  } else if (tipo === "monolito") {
     forma = `<path d="m-6-8 3-3h6l3 3v15l-4 3h-5l-3-3Z" fill="${color}" ${contorno}/><path d="m-6-8 3-3h6l3 3-3 3h-6Z" fill="#fff" opacity=".42"/><path d="m3-5 3-3v15l-3 3Z" fill="#000" opacity=".28"/>`;
   } else {
     forma = `<path d="M-8 7 0-12 9 6 2 10Z" fill="${color}" ${contorno}/><path d="m0-12 9 18-7 4Z" fill="#000" opacity=".25"/><path d="m-8 7 8-19 2 22Z" fill="#fff" opacity=".12"/>`;

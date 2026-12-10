@@ -671,7 +671,7 @@ export function Expedicion() {
             ))}
           </div>
           <div className="claves">
-            {["cubo", "disco", "menhir", "cabaña"].map((tipo) => (
+            {["cubo", "disco", "monolito", "cabaña"].map((tipo) => (
               <span key={tipo}>
                 <Miniatura tipo={tipo} />
                 {tipo}
@@ -686,7 +686,7 @@ export function Expedicion() {
           <ul>
             <li>En uno de dos terrenos.</li>
             <li>A 1 o menos de un terreno, o de cualquier territorio animal.</li>
-            <li>A 2 o menos de oso, puma, cabaña o menhir.</li>
+            <li>A 2 o menos de oso, puma, cabaña o monolito.</li>
             <li>A 3 o menos de estructuras de un color.</li>
           </ul>
           <p>
