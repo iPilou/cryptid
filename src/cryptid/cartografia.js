@@ -86,6 +86,42 @@ function paisaje(c, sutil = true) {
   return `<g clip-path="url(#recorte-hex)" pointer-events="none" opacity="${opacidad}"><g transform="scale(${c.girada ? -1 : 1} 1)">${detalles.sort((a, b) => a.y - b.y).map((d) => d.svg).join("")}</g></g>`;
 }
 
+function encuadre(modo, alto) {
+  const verts = Array.from({ length: 6 }, (_, i) => {
+    const angulo = (i * Math.PI) / 3;
+    return [28 * Math.cos(angulo), 28 * Math.sin(angulo)];
+  });
+  const m = modo === "2d" ? [1, 0, 0, 1] : [0.985, 0.118, -0.174, 0.67];
+  let minX = Infinity;
+  let minY = Infinity;
+  let maxX = -Infinity;
+  let maxY = -Infinity;
+  const sumar = (x, y) => {
+    minX = Math.min(minX, x);
+    minY = Math.min(minY, y);
+    maxX = Math.max(maxX, x);
+    maxY = Math.max(maxY, y);
+  };
+  for (let i = 0; i < 108; i++) {
+    const col = i % 12;
+    const fila = Math.floor(i / 12);
+    const x = 32 + 42 * col;
+    const y = 4 + alto * (fila + 0.5 + (col % 2) * 0.5);
+    const px = modo === "2d" ? x + 40 : 87 + 0.985 * x - 0.174 * y;
+    const py = modo === "2d" ? y + 20 : 14 + 0.118 * x + 0.67 * y;
+    for (const [hx, hy] of verts) {
+      sumar(px + m[0] * hx + m[2] * hy, py + m[1] * hx + m[3] * hy);
+      sumar(px + m[0] * (hx + 1) + m[2] * (hy + 4), py + m[1] * (hx + 1) + m[3] * (hy + 4));
+    }
+    sumar(px - 24, py - 20);
+    sumar(px + 24, py + 22);
+  }
+  const margen = 14;
+  const vx = Math.floor(minX - margen);
+  const vy = Math.floor(minY - margen);
+  return `${vx} ${vy} ${Math.ceil(maxX + margen - vx)} ${Math.ceil(maxY + margen - vy)}`;
+}
+
 function escapar(texto) {
   return texto.replace(/[&<>"']/g, (c) => ({
     "&": "\u0026amp;",
@@ -129,5 +165,5 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       </g><text class="coord" x="-2" y="13.8" text-anchor="middle">${coordenada(c.i)}</text><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f)}</g></g>`;
     })
     .join("");
-  return `<svg class="mapa" viewBox="0 0 611 398" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}</svg>`;
+  return `<svg class="mapa" viewBox="${encuadre(modo, alto)}" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}</svg>`;
 }
