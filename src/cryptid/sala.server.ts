@@ -9,8 +9,10 @@ async function getSql() {
 }
 import { codigoMesa } from "./codigo.js";
 import { coloresJugador } from "./colores-jugador.js";
+import { dificultades } from "./config.js";
 import { crearEnigma } from "./mapa.js";
-import { jugar, recuperarPartida } from "./motor.js";
+import { jugar, recuperarPartida, vista } from "./motor.js";
+import { decidir } from "./rivales.js";
 
 type Ficha = { ficha: string; color: number };
 type Doc = {
@@ -271,11 +273,13 @@ export async function listarMesas() {
 
 function asientosDe(doc: Doc) {
   const ocupados = new Set(doc.fichas.map((ficha) => ficha.color));
+  const maquinas = new Set<number>(doc.partida.maquinas || []);
   return Array.from({ length: doc.partida.n }, (_, color) => ({
     color,
     nombre: doc.partida.apodos?.[color] || coloresJugador[color].nombre,
     tinta: coloresJugador[color].tinta,
-    ocupado: ocupados.has(color),
+    ocupado: ocupados.has(color) || maquinas.has(color),
+    maquina: maquinas.has(color),
   }));
 }
 
@@ -423,6 +427,7 @@ export async function sentar(entrada: {
   if (!doc || (entrada.id && entrada.id !== idPublico(codigo, doc)))
     fallo("El código no corresponde a esta mesa.");
   if (doc.partida.fase === "fin") fallo("Esta partida ya ha terminado.");
+  if (iniciada(doc)) fallo("La partida ya ha empezado.");
   const jugador = nombreJugador(entrada.jugador);
   const libres = asientosDe(doc).filter((a) => !a.ocupado);
   const color = entrada.color ?? libres[0]?.color;
@@ -467,6 +472,73 @@ export async function iniciarMesa(codigoEntrada: string, ficha: string) {
   doc.partida.iniciada = true;
   await escribirMesa(codigo, doc);
   return responder(doc, codigo, asiento.color, ficha);
+}
+
+const NOMBRES_MAQUINA = ["Vega", "Darwin", "Lince", "Atlas", "Nimbo"];
+
+function nombreMaquina(doc: Doc, preferido: string) {
+  const usados = new Set(
+    (doc.partida.apodos as string[]).map((nombre) => String(nombre).toLowerCase()),
+  );
+  if (!usados.has(preferido.toLowerCase())) return preferido;
+  let extra = 2;
+  while (usados.has(`${preferido} ${extra}`.toLowerCase())) extra++;
+  return `${preferido} ${extra}`;
+}
+
+function avanzarMaquinas(partida: Record<string, any>) {
+  const maquinas: number[] = partida.maquinas || [];
+  let pasos = 0;
+  while (partida.fase !== "fin" && maquinas.includes(partida.turno)) {
+    if (++pasos > 64) fallo("Las máquinas no han podido continuar la partida.");
+    const antes = partida.historial.length;
+    try {
+      jugar(partida, decidir(vista(partida, partida.turno)));
+    } catch {
+      fallo("Una máquina no encuentra un movimiento legal.");
+    }
+    if (partida.fase !== "fin" && partida.historial.length === antes)
+      fallo("Una máquina no ha avanzado.");
+  }
+}
+
+export async function completarMesa(entrada: {
+  codigo?: string;
+  ficha?: string;
+  dificultad?: string;
+}) {
+  const codigo = codigoMesa(entrada.codigo);
+  const doc = codigo && (await leerMesa(codigo));
+  const asiento = doc && doc.fichas.find((f) => f.ficha === entrada.ficha);
+  if (!doc || !asiento) fallo("Esta entrada no es de esta mesa.");
+  if (asiento.color !== 0) fallo("Solo quien abrió la mesa puede completarla con máquinas.");
+  if (doc.partida.fase === "fin" || iniciada(doc)) fallo("La partida ya ha empezado.");
+  const dificultad = entrada.dificultad || "media";
+  if (!dificultades.includes(dificultad)) fallo("Elige una dificultad: fácil, media o difícil.");
+  if (doc.partida.n < 3) fallo("Hacen falta al menos 3 jugadores.");
+  const libres = asientosDe(doc).filter((hueco) => !hueco.ocupado);
+  if (!libres.length) fallo("La mesa ya está completa. Pulsa Iniciar partida.");
+  if (doc.fichas.length + libres.length < 3) fallo("Hacen falta al menos 3 jugadores.");
+  doc.partida.maquinas = [...(doc.partida.maquinas || [])];
+  for (const hueco of libres) {
+    const preferido = NOMBRES_MAQUINA[hueco.color] || `Máquina ${hueco.color + 1}`;
+    doc.partida.apodos[hueco.color] = nombreMaquina(doc, preferido);
+    doc.partida.maquinas.push(hueco.color);
+  }
+  doc.partida.dificultad = dificultad;
+  doc.partida.iniciada = true;
+  const etiqueta = dificultad === "facil" ? "fácil" : dificultad === "dificil" ? "difícil" : "media";
+  doc.partida.historial.push(`La mesa se completa con máquinas (${etiqueta}).`);
+  avanzarMaquinas(doc.partida);
+  if (doc.partida.fase === "fin") {
+    doc.partida.resultado = {
+      fecha: new Date().toISOString(),
+      jugadores: [...doc.partida.apodos],
+      ganador: doc.partida.apodos[doc.partida.victoria],
+    };
+  }
+  await escribirMesa(codigo, doc);
+  return responder(doc, codigo, asiento.color, entrada.ficha!);
 }
 export async function observarMesa(id: string, codigoEntrada?: string) {
   const codigo = codigoMesa(codigoEntrada || id),
@@ -516,6 +588,7 @@ export async function mover(entrada: {
   } catch {
     fallo("Tu pista no admite ese movimiento.");
   }
+  avanzarMaquinas(doc.partida);
   if (doc.partida.fase === "fin") {
     doc.partida.resultado = {
       fecha: new Date().toISOString(),

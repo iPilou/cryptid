@@ -87,7 +87,13 @@ function paisaje(c, sutil = true) {
 }
 
 function escapar(texto) {
-  return texto.replace(/[&<>"']/g, (c) => ({ "&": "&", "<": "<", ">": ">", '"': """, "'": "'" })[c]);
+  return texto.replace(/[&<>"']/g, (c) => ({
+    "&": "\u0026amp;",
+    "<": "\u0026lt;",
+    ">": "\u0026gt;",
+    '"': "\u0026quot;",
+    "'": "\u0026#39;",
+  })[c]);
 }
 
 /** @param {any[]} mapa @param {{fichas?: any[], seleccion?: number, posibles?: boolean[] | null, apodos?: string[], detalles?: boolean, modo?: "2d"|"3d"}} opciones */

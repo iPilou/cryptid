@@ -714,3 +714,6 @@
 .cuaderno .fila-sala a{display:inline-block;padding:8px}
 .cuaderno .entrada-mesa input[type=checkbox]{width:20px;min-height:20px}
 .cuaderno .entrada-mesa label:has(input[type=checkbox]){display:flex;align-items:center;gap:8px;padding:4px}
+.cuaderno .panel .opciones{margin-top:12px}
+.cuaderno .panel .opciones .primario{width:100%}
+.cuaderno .herramientas{flex-wrap:wrap}

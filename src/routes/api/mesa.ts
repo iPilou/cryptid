@@ -10,6 +10,7 @@ import {
   cerrarMesa,
   iniciarMesa,
   observarMesa,
+  completarMesa,
 } from "@/cryptid/sala.server";
 
 function json(body: unknown, status = 200) {
@@ -47,6 +48,7 @@ const handle = ({ request }: { request: Request }) => {
     if (body.op === "salir") return salirMesa(body.codigo, body.ficha);
     if (body.op === "cerrar") return cerrarMesa(body.codigo, body.ficha);
     if (body.op === "iniciar") return iniciarMesa(body.codigo, body.ficha);
+    if (body.op === "completar") return completarMesa(body);
     if (body.op === "observar") return observarMesa(body.id, body.codigo);
     if (body.op === "abrir") return abrirMesa(body);
     if (body.op === "sentar") return sentar(body);
