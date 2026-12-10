@@ -698,18 +698,20 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
           </div>
           <div className="carta">
             <small className={miTurno || (publica.fase === "confirma" && publica.consulta?.jugador === yo) ? "tu-turno" : "turno-ajeno"}>
-              {!publica.completa
-                ? "Esperando jugadores"
-                : publica.fase === "fin"
+              {publica.iniciada
+                ? publica.fase === "fin"
                   ? "Fin de la expedición"
                   : publica.fase === "confirma" && publica.consulta
                     ? `${publica.apodos[publica.consulta.de]} te pregunta`
                     : miTurno
                       ? "Tu turno"
-                      : `Turno de ${publica.apodos[publica.turno]}`}
+                      : `Turno de ${publica.apodos[publica.turno]}`
+                : !publica.completa
+                  ? "Esperando jugadores"
+                  : "Mesa completa"}
             </small>
             <p className="mensaje" role="status">
-              {!publica.completa
+              {!publica.iniciada && !publica.completa
                 ? `Faltan ${faltan.join(", ")}. Pásales el enlace.`
                 : !publica.iniciada
                   ? "Mesa completa. Pulsa Iniciar partida."

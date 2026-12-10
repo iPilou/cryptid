@@ -592,7 +592,8 @@ export async function mover(entrada: {
   const asiento = doc.fichas.find((ficha) => ficha.ficha === entrada.ficha);
   if (!asiento) fallo("Esta entrada no es de esta mesa.");
   if (!iniciada(doc)) fallo("Hay que iniciar la partida primero.");
-  if (doc.fichas.length < doc.partida.n) fallo("Aún faltan jugadores.");
+  const maquinas = doc.partida.maquinas?.length || 0;
+  if (doc.fichas.length + maquinas < doc.partida.n) fallo("Aún faltan jugadores.");
   if (doc.partida.fase === "fin") fallo("La partida ya terminó.");
   const confirmar = entrada.movimiento?.tipo === "confirmar";
   if (confirmar) {
