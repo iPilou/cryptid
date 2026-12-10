@@ -7,8 +7,24 @@ function Mini({ tipo, color }: { tipo: string; color: string }) {
   );
 }
 
-function Hex({ color, clase = "" }: { color?: string; clase?: string }) {
-  return <i className={"hex " + clase} style={color ? { background: color } : undefined} />;
+function Hex({ color }: { color: string }) {
+  return <i className="hex" style={{ background: color }} />;
+}
+
+function MuestraAnimal({ tipo }: { tipo: "oso" | "puma" }) {
+  const oso = tipo === "oso";
+  return (
+    <svg className="muestra-animal" viewBox="0 0 36 40" width="28" height="32" aria-hidden="true">
+      <rect width="36" height="40" rx="4" fill="#f6f3e8" />
+      <polygon
+        points="18,5 31,12.5 31,27.5 18,35 5,27.5 5,12.5"
+        fill="#efe2b8"
+        stroke={oso ? "#16130f" : "#d10f1c"}
+        strokeWidth="2.4"
+        strokeDasharray={oso ? "3.4 2.2" : undefined}
+      />
+    </svg>
+  );
 }
 
 const pares = [
@@ -70,12 +86,12 @@ export function Leyenda({ avanzada = false }: { avanzada?: boolean }) {
             </span>
           ))}
           <span>
-            <Hex clase="oso" />
-            Zona animal
+            <MuestraAnimal tipo="oso" />
+            Oso, negro discontinuo
           </span>
           <span>
-            <Hex clase="puma" />
-            Zona animal
+            <MuestraAnimal tipo="puma" />
+            Puma, rojo continuo
           </span>
         </div>
       </section>
@@ -92,12 +108,12 @@ export function Leyenda({ avanzada = false }: { avanzada?: boolean }) {
             Cabaña
           </span>
           <span>
-            <Hex clase="oso" />
-            Osos
+            <MuestraAnimal tipo="oso" />
+            Osos, borde negro
           </span>
           <span>
-            <Hex clase="puma" />
-            Pumas
+            <MuestraAnimal tipo="puma" />
+            Pumas, borde rojo
           </span>
         </div>
       </section>
