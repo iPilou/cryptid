@@ -786,3 +786,16 @@
 .cuaderno .modo-mesa button[aria-pressed="true"] span {
   color: #d7e6de;
 }
+.cuaderno .setup .partida-guardada {
+  margin: 0;
+}
+.cuaderno .setup button.salir-guardada {
+  flex: 1;
+  color: #913922;
+  background: #fffdf6;
+  border-color: #e2c2b4;
+}
+.cuaderno .setup button.salir-guardada:hover:enabled {
+  background: #f8ebe4;
+  color: #6e2414;
+}

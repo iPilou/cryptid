@@ -105,6 +105,14 @@ function guardar(partida: Partida | null) {
   }
 }
 
+function olvidar() {
+  try {
+    localStorage.removeItem(CLAVE);
+  } catch {
+    /* modo privado */
+  }
+}
+
 function Opcion({
   titulo,
   nombre,
@@ -421,15 +429,33 @@ export function Expedicion() {
                 </label>
                 <p className="nota">6.000 escenarios · Del 1 al 6000</p>
                 {aviso ? <p className="nota aviso">{aviso}</p> : null}
+                {listo && guardada && guardada.fase !== "fin" ? (
+                  <p className="nota partida-guardada">
+                    Partida a medias, escenario {guardada.escenario ?? "—"}. Contra la máquina solo
+                    se guarda una.
+                  </p>
+                ) : null}
                 <div className="pie-setup">
                   {listo && guardada && guardada.fase !== "fin" ? (
-                    <button
-                      type="button"
-                      className="primario"
-                      onClick={() => empezar(structuredClone(guardada))}
-                    >
-                      Continuar partida
-                    </button>
+                    <>
+                      <button
+                        type="button"
+                        className="primario"
+                        onClick={() => empezar(structuredClone(guardada))}
+                      >
+                        Continuar partida
+                      </button>
+                      <button
+                        type="button"
+                        className="salir-guardada"
+                        onClick={() => {
+                          olvidar();
+                          setGuardada(null);
+                        }}
+                      >
+                        Salir de la partida
+                      </button>
+                    </>
                   ) : null}
                   <button
                     className={guardada && guardada.fase !== "fin" ? "secundario" : "primario"}
