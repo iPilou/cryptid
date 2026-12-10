@@ -167,6 +167,17 @@ async function escribirMesa(codigo: string, doc: Doc) {
   cacheDirectorio = null;
 }
 
+function anotarResultado(doc: Doc) {
+  const maquinas = new Set<number>(doc.partida.maquinas || []);
+  const victoria = doc.partida.victoria;
+  doc.partida.resultado = {
+    fecha: new Date().toISOString(),
+    jugadores: [...doc.partida.apodos],
+    ganador: doc.partida.apodos[victoria],
+    ganadorMaquina: victoria != null && maquinas.has(Number(victoria)),
+  };
+}
+
 async function archivar(codigo: string, doc: Doc) {
   if (doc.partida.fase !== "fin" || doc.partida.victoria == null) return;
   const id = idPublico(codigo, doc),
@@ -182,7 +193,12 @@ async function archivar(codigo: string, doc: Doc) {
       fase: "fin",
       victoria: p.victoria,
       apodos: p.apodos,
-      resultado: p.resultado || { jugadores: p.apodos, ganador: p.apodos[p.victoria] },
+      resultado: p.resultado || {
+        jugadores: p.apodos,
+        ganador: p.apodos[p.victoria],
+        ganadorMaquina: new Set<number>(p.maquinas || []).has(Number(p.victoria)),
+      },
+      maquinas: p.maquinas || [],
     },
   });
 }
@@ -223,6 +239,7 @@ type MesaPublica = {
   espectadores: boolean;
   fecha?: string;
   ganador?: string;
+  ganadorMaquina?: boolean;
 };
 let cacheDirectorio: { hasta: number; mesas: MesaPublica[] } | null = null;
 export async function listarMesas() {
@@ -237,6 +254,10 @@ export async function listarMesas() {
     const jugadores = asientosDe(doc)
       .filter((a) => a.ocupado)
       .map((a) => a.nombre);
+    const maquinas = new Set<number>((doc.partida.maquinas || []).map(Number));
+    const ganoMaquina =
+      doc.partida.resultado?.ganadorMaquina ??
+      (doc.partida.victoria != null && maquinas.has(Number(doc.partida.victoria)));
     if (doc.partida.fase !== "fin" || doc.partida.victoria != null)
       mesas.push({
         id: idPublico(codigo, doc),
@@ -251,6 +272,7 @@ export async function listarMesas() {
               : "Esperando jugadores",
         fecha: doc.partida.resultado?.fecha,
         ganador: doc.partida.resultado?.ganador,
+        ganadorMaquina: Boolean(ganoMaquina),
         libre: Boolean(doc.partida.libre),
         espectadores: Boolean(doc.partida.espectadores),
       });
@@ -562,11 +584,7 @@ export async function completarMesa(entrada: {
   doc.partida.historial.push(`La mesa se completa con máquinas (${etiqueta}).`);
   avanzarMaquinas(doc.partida);
   if (doc.partida.fase === "fin") {
-    doc.partida.resultado = {
-      fecha: new Date().toISOString(),
-      jugadores: [...doc.partida.apodos],
-      ganador: doc.partida.apodos[doc.partida.victoria],
-    };
+    anotarResultado(doc);
   }
   await escribirMesa(codigo, doc);
   return responder(doc, codigo, asiento.color, entrada.ficha!);
@@ -625,11 +643,7 @@ export async function mover(entrada: {
   }
   avanzarMaquinas(doc.partida);
   if (doc.partida.fase === "fin") {
-    doc.partida.resultado = {
-      fecha: new Date().toISOString(),
-      jugadores: [...doc.partida.apodos],
-      ganador: doc.partida.apodos[doc.partida.victoria],
-    };
+    anotarResultado(doc);
   }
   await escribirMesa(codigo, doc);
   return responder(doc, codigo, asiento.color, entrada.ficha);

@@ -733,6 +733,25 @@
   background: radial-gradient(ellipse at 42% 38%, #365348, #203b34 64%, #162d29);
   border-radius: 12px;
 }
+.cuaderno .ranking {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  gap: 4px;
+}
+.cuaderno .ranking li {
+  display: grid;
+  grid-template-columns: 1.6rem 1fr auto;
+  gap: 8px;
+  align-items: baseline;
+  padding: 6px 0;
+  border-bottom: 1px solid #cbd4c8;
+}
+.cuaderno .ranking em {
+  font-style: normal;
+  color: #3d5c58;
+}
 .cuaderno .directorio {
   display: grid;
   gap: 8px;

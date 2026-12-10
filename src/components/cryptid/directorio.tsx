@@ -10,6 +10,7 @@ type Mesa = {
   espectadores: boolean;
   fecha?: string;
   ganador?: string;
+  ganadorMaquina?: boolean;
 };
 
 function asientoPropio(id: string) {
@@ -46,6 +47,17 @@ export function Directorio() {
       window.clearInterval(timer);
     };
   }, []);
+  const ranking = [
+    ...mesas
+      .filter((m) => m.estado === "Terminada" && m.ganador && !m.ganadorMaquina)
+      .reduce((cuenta, mesa) => {
+        const nombre = mesa.ganador!.trim().replace(/\s+/g, " ");
+        if (nombre) cuenta.set(nombre, (cuenta.get(nombre) || 0) + 1);
+        return cuenta;
+      }, new Map<string, number>()),
+  ]
+    .map(([nombre, victorias]) => ({ nombre, victorias }))
+    .sort((a, b) => b.victorias - a.victorias || a.nombre.localeCompare(b.nombre, "es"));
   return (
     <section className="directorio" aria-label="Mesas multijugador">
       <h2>Mesas multijugador</h2>
@@ -80,6 +92,22 @@ export function Directorio() {
             </div>
           </div>
         ))}
+      <h2>Ranking</h2>
+      <p>Las máquinas no puntúan. Solo suma si el nombre coincide, letra a letra.</p>
+      {!ranking.length && <p>Todavía no hay victorias de personas.</p>}
+      {ranking.length > 0 && (
+        <ol className="ranking">
+          {ranking.map((fila, indice) => (
+            <li key={fila.nombre}>
+              <span>{indice + 1}</span>
+              <strong>{fila.nombre}</strong>
+              <em>
+                {fila.victorias} {fila.victorias === 1 ? "victoria" : "victorias"}
+              </em>
+            </li>
+          ))}
+        </ol>
+      )}
       <h2>Partidas terminadas</h2>
       {!mesas.some((m) => m.estado === "Terminada") && <p>Todavía no hay resultados.</p>}
       {mesas
