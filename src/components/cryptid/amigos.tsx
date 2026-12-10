@@ -343,24 +343,33 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
   if (!sala)
     return (
       <form className="setup" onSubmit={enviar}>
-        <h2>{id ? "Entrar por invitación" : "Mesa con amigos"}</h2>
+        <h2>{id ? "Entrar por invitación" : crear ? "Crear una mesa" : "Entrar en una mesa"}</h2>
         {!id && (
-          <div className="pie-setup">
-            {["Entrar", "Crear mesa"].map((x, i) => (
-              <button
-                type="button"
-                className={crear === Boolean(i) ? "primario" : "secundario"}
-                aria-pressed={crear === Boolean(i)}
-                key={x}
-                onClick={() => {
-                  setCrear(Boolean(i));
-                  setLibre(false);
-                  setAviso("");
-                }}
-              >
-                {x}
-              </button>
-            ))}
+          <div className="modo-mesa" role="group" aria-label="Entrar o crear mesa">
+            <button
+              type="button"
+              aria-pressed={!crear}
+              onClick={() => {
+                setCrear(false);
+                setLibre(false);
+                setAviso("");
+              }}
+            >
+              <strong>Entrar</strong>
+              <span>Únete con el código que te han pasado.</span>
+            </button>
+            <button
+              type="button"
+              aria-pressed={crear}
+              onClick={() => {
+                setCrear(true);
+                setLibre(false);
+                setAviso("");
+              }}
+            >
+              <strong>Crear mesa</strong>
+              <span>Abre una partida nueva e invita al resto.</span>
+            </button>
           </div>
         )}
         {guardada && (
@@ -490,7 +499,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
             (crear && !nombre.trim())
           }
         >
-          {crear ? "Abrir mesa" : mirar ? "Ver partida" : "Elegir asiento"}
+          {crear ? "Crear la mesa" : mirar ? "Ver partida" : "Entrar en la mesa"}
         </button>
       </form>
     );

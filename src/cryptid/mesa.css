@@ -717,3 +717,48 @@
 .cuaderno .panel .opciones{margin-top:12px}
 .cuaderno .panel .opciones .primario{width:100%}
 .cuaderno .herramientas{flex-wrap:wrap}
+.cuaderno .modo-mesa {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.cuaderno .modo-mesa button {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: flex-start;
+  gap: 4px;
+  height: auto;
+  min-height: 84px;
+  padding: 12px 14px;
+  text-align: left;
+  background: #fffdf6;
+  color: #183839;
+  border: 2px solid #c5cbb8;
+  border-radius: 10px;
+}
+.cuaderno .modo-mesa button strong {
+  font-size: 16px;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.cuaderno .modo-mesa button span {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.3;
+  letter-spacing: 0;
+  text-transform: none;
+  color: #566a60;
+}
+.cuaderno .modo-mesa button:hover:enabled:not([aria-pressed="true"]) {
+  background: #f4f0e4;
+  border-color: #254c46;
+}
+.cuaderno .modo-mesa button[aria-pressed="true"] {
+  background: #254c46;
+  border-color: #1b3833;
+  color: #fffaf2;
+}
+.cuaderno .modo-mesa button[aria-pressed="true"] span {
+  color: #d7e6de;
+}
