@@ -260,6 +260,10 @@ type MesaPublica = {
   puntos?: number;
   solitaria?: boolean;
 };
+// Un listado de Blob cuenta incluso si solo devuelve una página pequeña.
+const PAGINA_LISTADO_BLOB = 128;
+const LECTURAS_BLOB_EN_PARALELO = 16;
+
 let cacheDirectorio: { hasta: number; mesas: MesaPublica[] } | null = null;
 export async function listarMesas() {
   if (cacheDirectorio && Date.now() < cacheDirectorio.hasta) return cacheDirectorio.mesas;
@@ -309,16 +313,17 @@ export async function listarMesas() {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     let cursor: string | undefined;
     do {
-      const pagina = await list({ prefix: "mesas/", cursor, limit: 16 });
-      await Promise.all(
-        pagina.blobs
-          .filter((b) => b.pathname.endsWith(".json"))
-          .map(async (b) => {
+      const pagina = await list({ prefix: "mesas/", cursor, limit: PAGINA_LISTADO_BLOB });
+      const archivos = pagina.blobs.filter((b) => b.pathname.endsWith(".json"));
+      for (let i = 0; i < archivos.length; i += LECTURAS_BLOB_EN_PARALELO) {
+        await Promise.all(
+          archivos.slice(i, i + LECTURAS_BLOB_EN_PARALELO).map(async (b) => {
             const codigo = b.pathname.slice(6, -5);
             const doc = await leerMesa(codigo);
             if (doc) await agregar(codigo, doc);
           }),
-      );
+        );
+      }
       cursor = pagina.hasMore ? pagina.cursor : undefined;
     } while (cursor);
   } else {
@@ -564,7 +569,7 @@ async function localizar(id: string) {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     let cursor: string | undefined;
     do {
-      const pagina = await list({ prefix: "mesas/", cursor, limit: 16 });
+      const pagina = await list({ prefix: "mesas/", cursor, limit: PAGINA_LISTADO_BLOB });
       for (const b of pagina.blobs) {
         if (!b.pathname.endsWith(".json")) continue;
         const codigo = b.pathname.slice(6, -5);

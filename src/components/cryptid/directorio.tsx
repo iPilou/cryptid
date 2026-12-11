@@ -1,4 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+
+const REFRESCO_DIRECTORIO_MS = 30_000;
 
 type Mesa = {
   id: string;
@@ -40,6 +42,9 @@ export function Directorio() {
   const [mesas, setMesas] = useState<Mesa[]>([]);
   const [estado, setEstado] = useState("Consultando mesas…");
   const [error, setError] = useState("");
+  const [actualizando, setActualizando] = useState(false);
+  const refrescar = useRef<() => void>(() => {});
+  const consulta = useRef<AbortController | null>(null);
   async function borrar(mesa: Mesa) {
     const ficha = fichaDueno(mesa.id, Boolean(mesa.solitaria) || mesa.estado === "Esperando jugadores");
     if (!ficha) return;
@@ -59,31 +64,54 @@ export function Directorio() {
       } catch {
         /* almacenamiento no disponible */
       }
+      consulta.current?.abort();
       setMesas((lista) => lista.filter((m) => m.id !== mesa.id));
     } catch (e) {
       setError(e instanceof Error ? e.message : "No se pudo borrar.");
     }
   }
   useEffect(() => {
-    const control = new AbortController();
-    async function listar() {
+    let activa = true;
+    let ultimaConsulta = -Infinity;
+    async function listar(manual = false) {
+      if (!activa || document.hidden || consulta.current) return;
+      if (!manual && Date.now() - ultimaConsulta < REFRESCO_DIRECTORIO_MS) return;
+      ultimaConsulta = Date.now();
+      const control = new AbortController();
+      consulta.current = control;
+      setActualizando(true);
       try {
         const respuesta = await fetch("/api/mesa", { cache: "no-store", signal: control.signal });
         if (!respuesta.ok) throw Error();
         const lista: Mesa[] = await respuesta.json();
-        if (!control.signal.aborted) {
+        if (activa && !control.signal.aborted) {
           setMesas(lista);
           setEstado(lista.length ? "" : "Ahora mismo no hay mesas abiertas.");
         }
       } catch {
-        if (!control.signal.aborted) setEstado("No se pudo actualizar la lista de mesas.");
+        if (activa && !control.signal.aborted)
+          setEstado("No se pudo actualizar la lista de mesas.");
+      } finally {
+        if (consulta.current === control) {
+          consulta.current = null;
+          if (activa) setActualizando(false);
+        }
       }
     }
-    void listar();
-    const timer = window.setInterval(listar, 7000);
+    const estadoVisible = () => {
+      if (!document.hidden) void listar();
+    };
+    refrescar.current = () => void listar(true);
+    estadoVisible();
+    const timer = window.setInterval(estadoVisible, REFRESCO_DIRECTORIO_MS);
+    document.addEventListener("visibilitychange", estadoVisible);
     return () => {
-      control.abort();
+      activa = false;
+      consulta.current?.abort();
+      consulta.current = null;
+      refrescar.current = () => {};
       window.clearInterval(timer);
+      document.removeEventListener("visibilitychange", estadoVisible);
     };
   }, []);
   const ranking = [
@@ -102,6 +130,9 @@ export function Directorio() {
   return (
     <section className="directorio" aria-label="Mesas multijugador">
       <h2>Mesas multijugador</h2>
+      <button type="button" disabled={actualizando} onClick={() => refrescar.current()}>
+        Actualizar mesas
+      </button>
       {estado && <p role="status">{estado}</p>}
       {error && <p role="alert">{error}</p>}
       {mesas
