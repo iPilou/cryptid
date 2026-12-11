@@ -196,8 +196,7 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       ${atenuada ? `<polygon points="${hex}" fill="#08141a" class="fuera-pista" opacity=".8"/>` : ""}
       ${animal}
       ${elegida || consultada ? `<polygon points="${anilloSel}" fill="${consultada ? "#f6d48a" : "#fff6d2"}" opacity=".42"/><polygon points="${hexagono(26.8)}" fill="none" stroke="#fffdf6" stroke-width="3.6"/><polygon points="${hexagono(30.5)}" fill="none" stroke="#f3cb79" stroke-width="2.2"/>` : ""}
-      <g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f, c.i === nido)}</g>
-      </g>${consultada ? `<g transform="translate(0 -18)">${senal()}</g>` : ""}</g>`;
+      </g><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f, c.i === nido)}</g>${consultada ? `<g transform="translate(0 -18)">${senal()}</g>` : ""}</g>`;
     })
     .join("");
   return `<svg class="mapa" viewBox="${encuadre(modo, alto)}" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}</svg>`;
