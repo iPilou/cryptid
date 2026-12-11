@@ -46,7 +46,7 @@ export function pieza(tipo, color, numero) {
     forma = `<polygon points="0,-16 4.6,-14.7 6.6,-11.8 4.6,-8.9 0,-7.6 -4.6,-8.9 -6.6,-11.8 -4.6,-14.7" fill="${color}" ${fina}/><path d="M-6.6-11.8-4.6-8.9-4.6 8.6-6.6 5.7Z" fill="${color}" ${fina}/><path d="M-4.6-8.9 0-7.6 0 9.9-4.6 8.6Z" fill="${color}" ${fina}/><path d="M0-7.6 4.6-8.9 4.6 8.6 0 9.9Z" fill="${color}" ${fina}/><path d="M4.6-8.9 6.6-11.8 6.6 5.7 4.6 8.6Z" fill="${color}" ${fina}/>`;
   } else {
     const fina = linea.replace('stroke-width="2.35"', 'stroke-width="1.05"').replace('stroke-width="2.05"', 'stroke-width="1.05"');
-    forma = `<path d="M-10 9.2 1-15.2 7.2 8Z" fill="${color}" ${fina}/><path d="M1-15.2 7.2 8 12.2 5.4 5.6-13.6Z" fill="${color}" ${fina}/><path d="M1-15.2 7.2 8 12.2 5.4 5.6-13.6Z" fill="#000" opacity=".14"/>`;
+    forma = `<path d="M-6.2 7.2 0.4-8.8 5.2 6.2Z" fill="${color}" ${fina}/><path d="M0.4-8.8 5.2 6.2 9.4 0.1Z" fill="${color}" ${fina}/><path d="M0.4-8.8 5.2 6.2 9.4 0.1Z" fill="#000" opacity=".16"/>`;
   }
   return forma;
 }
