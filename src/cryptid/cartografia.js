@@ -46,7 +46,7 @@ export function pieza(tipo, color, numero) {
     forma = `<polygon points="0,-16 4.6,-14.7 6.6,-11.8 4.6,-8.9 0,-7.6 -4.6,-8.9 -6.6,-11.8 -4.6,-14.7" fill="${color}" ${fina}/><path d="M-6.6-11.8-4.6-8.9-4.6 8.6-6.6 5.7Z" fill="${color}" ${fina}/><path d="M-4.6-8.9 0-7.6 0 9.9-4.6 8.6Z" fill="${color}" ${fina}/><path d="M0-7.6 4.6-8.9 4.6 8.6 0 9.9Z" fill="${color}" ${fina}/><path d="M4.6-8.9 6.6-11.8 6.6 5.7 4.6 8.6Z" fill="${color}" ${fina}/>`;
   } else {
     const fina = linea.replace('stroke-width="2.35"', 'stroke-width="1.05"').replace('stroke-width="2.05"', 'stroke-width="1.05"');
-    forma = `<path d="M-6.4 6.8 4.6 5.6 7.6-2.2Z" fill="${color}" ${fina}/><path d="M0.4-9.4-6.4 6.8 7.6-2.2Z" fill="${color}" ${fina}/><path d="M0.4-9.4 4.6 5.6 7.6-2.2Z" fill="${color}" ${fina}/><path d="M0.4-9.4-6.4 6.8 4.6 5.6Z" fill="${color}" ${fina}/><path d="M0.4-9.4 4.6 5.6 7.6-2.2Z" fill="#000" opacity=".12"/><path d="M-6.4 6.8 4.6 5.6 7.6-2.2Z" fill="#000" opacity=".08"/>`;
+    forma = `<path d="M0-12.8-7.9-.66 1.41 2.09Z" fill="${color}" ${fina}/><path d="M0-12.8 6.51-1.06-7.9-.66Z" fill="${color}" ${fina}/><path d="M0-12.8 6.51-1.06 1.41 2.09Z" fill="${color}" ${fina}/><path d="M0-12.8 6.51-1.06 1.41 2.09Z" fill="#000" opacity=".16"/>`;
   }
   return forma;
 }
