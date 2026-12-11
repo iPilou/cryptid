@@ -67,11 +67,12 @@ function resolverBusqueda(s, frenar) {
     if (debeFrenar(frenar, j)) {
       s.fase = "confirma";
       s.consulta = { jugador: j, i, de: s.turno };
+      s.historial.push(`${apodo(s, s.turno)} pregunta a ${apodo(s, j)} en la búsqueda de ${coordenada(i)}.`);
       return;
     }
     const si = s.catalogo[s.pistas[j]].si[i];
     colocar(s, i, j, si);
-    s.historial.push(`${apodo(s, j)} · ${si ? "disco" : "cubo"} en ${coordenada(i)}.`);
+    s.historial.push(`${apodo(s, j)} responde a la búsqueda en ${coordenada(i)} · ${si ? "sí, disco" : "no, cubo"}.`);
     if (!si) return compensar(s);
   }
   s.victoria = s.turno;
@@ -89,7 +90,11 @@ export function jugar(s, movimiento, opciones = {}) {
     const si = s.catalogo[s.pistas[espera.jugador]].si[espera.i];
     const busqueda = s.busqueda != null && s.turno === espera.de;
     colocar(s, espera.i, espera.jugador, si);
-    s.historial.push(`${apodo(s, espera.jugador)} · ${si ? "disco" : "cubo"} en ${coordenada(espera.i)}.`);
+    s.historial.push(
+      busqueda
+        ? `${apodo(s, espera.jugador)} responde a la búsqueda en ${coordenada(espera.i)} · ${si ? "sí, disco" : "no, cubo"}.`
+        : `${apodo(s, espera.jugador)} responde a la pregunta en ${coordenada(espera.i)} · ${si ? "sí, disco" : "no, cubo"}.`,
+    );
     s.consulta = null;
     if (busqueda) {
       if (!si) return compensar(s);
@@ -99,7 +104,13 @@ export function jugar(s, movimiento, opciones = {}) {
   }
   if (tipo === "cubo" && ["inicio", "cubo"].includes(s.fase)) {
     colocar(s,i,j,false);
-    s.historial.push(`${apodo(s, j)} · cubo en ${coordenada(i)}.`);
+    s.historial.push(
+      s.fase === "inicio"
+        ? `${apodo(s, j)} descarta con un cubo en ${coordenada(i)}.`
+        : s.busqueda != null
+          ? `${apodo(s, j)} pone un cubo por la búsqueda fallida en ${coordenada(i)}.`
+          : `${apodo(s, j)} pone un cubo por la pregunta fallida en ${coordenada(i)}.`,
+    );
     if (s.fase==="inicio") {
       s.apertura++;
       s.turno=(j+1)%s.n;
@@ -109,7 +120,7 @@ export function jugar(s, movimiento, opciones = {}) {
   }
   if (tipo==="disco" && s.fase==="disco") {
     colocar(s,i,j,true);
-    s.historial.push(`${apodo(s, j)} · disco adicional en ${coordenada(i)}.`);
+    s.historial.push(`${apodo(s, j)} coloca el disco de la búsqueda en ${coordenada(i)}.`);
     return resolverBusqueda(s, frenar);
   }
   if (s.fase!=="turno") throw Error("Acción fuera de turno");
@@ -122,12 +133,12 @@ export function jugar(s, movimiento, opciones = {}) {
     }
     const si = s.catalogo[s.pistas[jugador]].si[i];
     colocar(s,i,jugador,si);
-    s.historial.push(`${apodo(s, j)} → ${apodo(s, jugador)} en ${coordenada(i)} · ${si?"sí, disco":"no, cubo"}.`);
+    s.historial.push(`${apodo(s, j)} pregunta a ${apodo(s, jugador)} en ${coordenada(i)} · ${si ? "sí, disco" : "no, cubo"}.`);
     return si ? siguiente(s) : compensar(s);
   }
   if (tipo==="buscar" && miPista.si[i] && !s.fichas[i].some(f=>!f.si)) {
     s.busqueda = i;
-    s.historial.push(`${apodo(s, j)} inicia una búsqueda en ${coordenada(i)}.`);
+    s.historial.push(`${apodo(s, j)} busca en ${coordenada(i)}.`);
     if (disponible(s,i,j)) colocar(s,i,j,true);
     else if (libres(s,j,true).length) { s.fase="disco"; return; }
     return resolverBusqueda(s, frenar);
