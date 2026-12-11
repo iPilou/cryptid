@@ -2,7 +2,7 @@
 import { coordenada, terrenos, colores } from "./mapa.js";
 import { nombres } from "./motor.js";
 
-export const tintas = ["#d94c37", "#1a3ad6", "#ee9628", "#9553b4", "#62c418"];
+export const tintas = ["#d94c37", "#4d7cff", "#ee9628", "#9553b4", "#62c418"];
 export const fondos = { F: "#39ab64", A: "#49b8ee", M: "#c5c6c6", P: "#4b3263", D: "#ffda49" };
 
 function hexagono(radio) {
@@ -42,9 +42,9 @@ export function pieza(tipo, color, numero) {
   } else if (tipo === "cubo") {
     forma = `<path d="m-8-4.6 8-3.4 8 3.4v10.2L0 9.2l-8-3.6Z" fill="${color}" ${linea}/><path d="m-8-4.6 8 3.4 8-3.4-8-3.6Z" fill="#fff" opacity=".24"/><path d="M0-1.2 8-4.6v10.2L0 9.2Z" fill="#000" opacity=".22"/>`;
   } else if (tipo === "monolito") {
-    forma = `<path d="M-5 9.2-3.5-11.4h7L5 9.2Z" fill="${color}" ${linea}/><path d="M3.5-11.4 6.8-9v19l-1.8 1.6Z" fill="#000" opacity=".34"/><path d="M-3.5-11.4h7L6.8-9-0.2-8.6Z" fill="#fff" opacity=".32"/><path d="M-0.3-8.2v14.2" fill="none" stroke="#000" stroke-width="1.15" opacity=".3"/>`;
+    forma = `<polygon points="0,-13.2 5.1,-10.3 5.1,-6.2 0,-3.3 -5.1,-6.2 -5.1,-10.3" fill="${color}" ${linea}/><path d="M-5.1-6.2-5.1 7.4 0 10.3 0-3.3Z" fill="${color}" ${linea}/><path d="M0-3.3 0 10.3 5.1 7.4 5.1-6.2Z" fill="#000" opacity=".22"/><path d="M5.1-10.3 5.1 7.4 7.4 6.1 7.4-11.6Z" fill="#000" opacity=".34"/>`;
   } else {
-    forma = `<path d="M-7.4 2.6h11.4V9h-11.4Z" fill="${color}" ${linea}/><path d="M-8.6 2.8 0-12 1.1 2.8Z" fill="${color}" ${linea}/><path d="M0-12 9.4 2 1.1 2.8Z" fill="#000" opacity=".32"/><path d="M-1.6 9V5.4h2.8V9Z" fill="#000" opacity=".38"/>`;
+    forma = `<path d="M-9.4 7.6 0-13.2 9.2 6.6Z" fill="${color}" ${linea}/><path d="M0-13.2 9.2 6.6 2.6 10.2Z" fill="#000" opacity=".3"/>`;
   }
   return forma;
 }
