@@ -760,6 +760,15 @@ export function Expedicion() {
                           >
                             <Search /> Buscar aquí
                           </button>
+                          {!puedeBuscar && (
+                            <p className="nota">
+                              {hayCubo
+                                ? "Hay un cubo: esta casilla ya está descartada y no se puede buscar."
+                                : fichasElegidas.length
+                                  ? "Los discos no impiden buscar. Tu pista no admite esta casilla."
+                                  : "Tu pista no admite esta casilla."}
+                            </p>
+                          )}
                         </div>
                       )}
                       {partida.turno === 0 && partida.fase !== "turno" && (

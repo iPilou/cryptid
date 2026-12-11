@@ -837,6 +837,17 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               >
                 Buscar{seleccion >= 0 ? ` en ${coordenada(seleccion)}` : " aquí"}
               </button>
+              {seleccion >= 0 &&
+              (!sala.pista.si[seleccion] ||
+                publica.fichas[seleccion]?.some((f) => !f.si)) ? (
+                <p className="nota">
+                  {publica.fichas[seleccion]?.some((f) => !f.si)
+                    ? "Hay un cubo: esta casilla ya está descartada y no se puede buscar."
+                    : publica.fichas[seleccion]?.some((f) => f.si)
+                      ? "Los discos no impiden buscar. Tu pista no admite esta casilla."
+                      : "Tu pista no admite esta casilla."}
+                </p>
+              ) : null}
             </div>
           ) : null}
           {miTurno &&
