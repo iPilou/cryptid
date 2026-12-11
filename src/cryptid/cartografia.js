@@ -42,9 +42,11 @@ export function pieza(tipo, color, numero) {
   } else if (tipo === "cubo") {
     forma = `<path d="m-8-4.6 8-3.4 8 3.4v10.2L0 9.2l-8-3.6Z" fill="${color}" ${linea}/><path d="m-8-4.6 8 3.4 8-3.4" fill="none" ${linea}/><path d="M0-1.2V9.2" fill="none" ${linea}/>`;
   } else if (tipo === "monolito") {
-    forma = `<polygon points="0,-13.2 5.1,-10.3 5.1,-6.2 0,-3.3 -5.1,-6.2 -5.1,-10.3" fill="${color}" ${linea}/><path d="M-5.1-6.2-5.1 7.4 0 10.3 0-3.3Z" fill="${color}" ${linea}/><path d="M0-3.3 0 10.3 5.1 7.4 5.1-6.2Z" fill="${color}" ${linea}/><path d="M5.1-10.3 5.1 7.4 7.4 6.1 7.4-11.6Z" fill="${color}" ${linea}/>`;
+    const fina = linea.replace('stroke-width="2.35"', 'stroke-width="1.05"').replace('stroke-width="2.05"', 'stroke-width="1.05"');
+    forma = `<polygon points="0,-16 4.6,-14.7 6.6,-11.8 4.6,-8.9 0,-7.6 -4.6,-8.9 -6.6,-11.8 -4.6,-14.7" fill="${color}" ${fina}/><path d="M-6.6-11.8-4.6-8.9-4.6 8.6-6.6 5.7Z" fill="${color}" ${fina}/><path d="M-4.6-8.9 0-7.6 0 9.9-4.6 8.6Z" fill="${color}" ${fina}/><path d="M0-7.6 4.6-8.9 4.6 8.6 0 9.9Z" fill="${color}" ${fina}/><path d="M4.6-8.9 6.6-11.8 6.6 5.7 4.6 8.6Z" fill="${color}" ${fina}/>`;
   } else {
-    forma = `<path d="M-9.4 7.6 0-13.2 9.2 6.6Z" fill="${color}" ${linea}/>`;
+    const fina = linea.replace('stroke-width="2.35"', 'stroke-width="1.05"').replace('stroke-width="2.05"', 'stroke-width="1.05"');
+    forma = `<path d="M-10 9.2 1-15.2 7.2 8Z" fill="${color}" ${fina}/><path d="M1-15.2 7.2 8 12.2 5.4 5.6-13.6Z" fill="${color}" ${fina}/><path d="M1-15.2 7.2 8 12.2 5.4 5.6-13.6Z" fill="#000" opacity=".14"/>`;
   }
   return forma;
 }
@@ -77,7 +79,7 @@ function ocupantes(celda, fichas, mostrarCriatura) {
   const base = alto / 2;
   const partes = [];
   if (celda.estructura) {
-    partes.push(colocar(-11, 2, 0.96, pieza(celda.estructura.tipo, colores[celda.estructura.color])));
+    partes.push(colocar(-11, 2, 1.22, pieza(celda.estructura.tipo, colores[celda.estructura.color])));
   }
   discos.forEach((f, indice) => {
     partes.push(colocar(x, base - indice * paso, escala, pieza("disco", tintas[f.jugador], f.jugador + 1)));
