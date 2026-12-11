@@ -38,13 +38,13 @@ export function pieza(tipo, color, numero) {
   const linea = borde(color);
   let forma;
   if (tipo === "disco") {
-    forma = `<path d="M-8-2v6a8 3.6 0 0 0 16 0v-6Z" fill="${color}" ${linea}/><path d="M-8-2v6a8 3.6 0 0 0 16 0v-6Z" fill="#000" opacity=".16"/><ellipse cy="-2" rx="8" ry="3.8" fill="${color}" ${linea}/>`;
+    forma = `<path d="M-9-2.2v6.6a9 4 0 0 0 18 0v-6.6Z" fill="${color}" ${linea}/><path d="M-9-2.2v6.6a9 4 0 0 0 18 0v-6.6Z" fill="#000" opacity=".16"/><ellipse cy="-2.2" rx="9" ry="4.2" fill="${color}" ${linea}/>`;
   } else if (tipo === "cubo") {
-    forma = `<path d="m-7-4 7-3 7 3v9L0 8l-7-3Z" fill="${color}" ${linea}/><path d="m-7-4 7 3 7-3-7-3Z" fill="#fff" opacity=".22"/><path d="M0-1 7-4v9L0 8Z" fill="#000" opacity=".2"/>`;
+    forma = `<path d="m-8-4.6 8-3.4 8 3.4v10.2L0 9.2l-8-3.6Z" fill="${color}" ${linea}/><path d="m-8-4.6 8 3.4 8-3.4-8-3.6Z" fill="#fff" opacity=".24"/><path d="M0-1.2 8-4.6v10.2L0 9.2Z" fill="#000" opacity=".22"/>`;
   } else if (tipo === "monolito") {
-    forma = `<path d="m-5.2-8 2.6-2.8h5.2l2.6 2.8v13.5l-3.4 2.6h-4.4l-2.6-2.6Z" fill="${color}" ${linea}/><path d="m-5.2-8 2.6-2.8h5.2l2.6 2.8-2.6 2.4h-5.2Z" fill="#fff" opacity=".18"/>`;
+    forma = `<path d="M-5 9.2-3.5-11.4h7L5 9.2Z" fill="${color}" ${linea}/><path d="M3.5-11.4 6.8-9v19l-1.8 1.6Z" fill="#000" opacity=".34"/><path d="M-3.5-11.4h7L6.8-9-0.2-8.6Z" fill="#fff" opacity=".32"/><path d="M-0.3-8.2v14.2" fill="none" stroke="#000" stroke-width="1.15" opacity=".3"/>`;
   } else {
-    forma = `<path d="M-8 6.5 0-11 8.5 5.5 2 9Z" fill="${color}" ${linea}/><path d="m0-11 8.5 16.5-6.5 3.5Z" fill="#000" opacity=".18"/>`;
+    forma = `<path d="M-7.4 2.6h11.4V9h-11.4Z" fill="${color}" ${linea}/><path d="M-8.6 2.8 0-12 1.1 2.8Z" fill="${color}" ${linea}/><path d="M0-12 9.4 2 1.1 2.8Z" fill="#000" opacity=".32"/><path d="M-1.6 9V5.4h2.8V9Z" fill="#000" opacity=".38"/>`;
   }
   return forma;
 }
@@ -70,21 +70,20 @@ function ocupantes(celda, fichas, mostrarCriatura) {
   const discos = fichas.filter((f) => f.si);
   const cubos = fichas.filter((f) => !f.si);
   const n = discos.length + cubos.length;
-  const hay = Boolean(celda.estructura);
-  const escala = n > 3 ? 0.74 : 0.88;
-  const x = hay ? 6 : 0;
-  const paso = 6.6;
-  const alto = Math.max(0, discos.length - 1) * paso + cubos.length * 13;
+  const escala = n > 3 ? 0.9 : 1.05;
+  const x = celda.estructura ? 9 : 0;
+  const paso = 8.4;
+  const alto = Math.max(0, discos.length - 1) * paso + cubos.length * 14;
   const base = alto / 2;
   const partes = [];
-  if (hay) {
-    partes.push(colocar(n ? -12 : 0, 1, n ? 0.58 : 0.8, pieza(celda.estructura.tipo, colores[celda.estructura.color])));
+  if (celda.estructura) {
+    partes.push(colocar(-11, 2, 0.96, pieza(celda.estructura.tipo, colores[celda.estructura.color])));
   }
   discos.forEach((f, indice) => {
     partes.push(colocar(x, base - indice * paso, escala, pieza("disco", tintas[f.jugador], f.jugador + 1)));
   });
   cubos.forEach((f, indice) => {
-    const y = base - Math.max(0, discos.length - 1) * paso - 12 - indice * 13;
+    const y = base - Math.max(0, discos.length - 1) * paso - 13 - indice * 14;
     partes.push(colocar(x, y, escala, pieza("cubo", tintas[f.jugador], f.jugador + 1)));
   });
   if (mostrarCriatura) partes.push(colocar(x, base - alto - 8, 0.62, criatura()));
@@ -197,7 +196,8 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       ${atenuada ? `<polygon points="${hex}" fill="#08141a" class="fuera-pista" opacity=".8"/>` : ""}
       ${animal}
       ${elegida || consultada ? `<polygon points="${anilloSel}" fill="${consultada ? "#f6d48a" : "#fff6d2"}" opacity=".42"/><polygon points="${hexagono(26.8)}" fill="none" stroke="#fffdf6" stroke-width="3.6"/><polygon points="${hexagono(30.5)}" fill="none" stroke="#f3cb79" stroke-width="2.2"/>` : ""}
-      </g><g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f, c.i === nido)}</g>${consultada ? `<g transform="translate(0 -18)">${senal()}</g>` : ""}</g>`;
+      <g opacity="${atenuada ? 0.48 : 1}">${ocupantes(c, f, c.i === nido)}</g>
+      </g>${consultada ? `<g transform="translate(0 -18)">${senal()}</g>` : ""}</g>`;
     })
     .join("");
   return `<svg class="mapa" viewBox="${encuadre(modo, alto)}" aria-label="Mapa de la expedición" role="group" xmlns="http://www.w3.org/2000/svg"><defs><clipPath id="recorte-hex"><polygon points="${hexagono(27.4)}"/></clipPath>${gradientes}${motivos}</defs>${contenido}</svg>`;
