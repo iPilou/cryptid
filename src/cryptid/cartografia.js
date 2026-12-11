@@ -38,13 +38,13 @@ export function pieza(tipo, color, numero) {
   const linea = borde(color);
   let forma;
   if (tipo === "disco") {
-    forma = `<path d="M-9-2.2v6.6a9 4 0 0 0 18 0v-6.6Z" fill="${color}" ${linea}/><path d="M-9-2.2v6.6a9 4 0 0 0 18 0v-6.6Z" fill="#000" opacity=".16"/><ellipse cy="-2.2" rx="9" ry="4.2" fill="${color}" ${linea}/>`;
+    forma = `<path d="M-9-2.2v6.6a9 4 0 0 0 18 0v-6.6Z" fill="${color}" ${linea}/><ellipse cy="-2.2" rx="9" ry="4.2" fill="${color}" ${linea}/>`;
   } else if (tipo === "cubo") {
-    forma = `<path d="m-8-4.6 8-3.4 8 3.4v10.2L0 9.2l-8-3.6Z" fill="${color}" ${linea}/><path d="m-8-4.6 8 3.4 8-3.4-8-3.6Z" fill="#fff" opacity=".24"/><path d="M0-1.2 8-4.6v10.2L0 9.2Z" fill="#000" opacity=".22"/>`;
+    forma = `<path d="m-8-4.6 8-3.4 8 3.4v10.2L0 9.2l-8-3.6Z" fill="${color}" ${linea}/><path d="m-8-4.6 8 3.4 8-3.4" fill="none" ${linea}/><path d="M0-1.2V9.2" fill="none" ${linea}/>`;
   } else if (tipo === "monolito") {
-    forma = `<polygon points="0,-13.2 5.1,-10.3 5.1,-6.2 0,-3.3 -5.1,-6.2 -5.1,-10.3" fill="${color}" ${linea}/><path d="M-5.1-6.2-5.1 7.4 0 10.3 0-3.3Z" fill="${color}" ${linea}/><path d="M0-3.3 0 10.3 5.1 7.4 5.1-6.2Z" fill="#000" opacity=".22"/><path d="M5.1-10.3 5.1 7.4 7.4 6.1 7.4-11.6Z" fill="#000" opacity=".34"/>`;
+    forma = `<polygon points="0,-13.2 5.1,-10.3 5.1,-6.2 0,-3.3 -5.1,-6.2 -5.1,-10.3" fill="${color}" ${linea}/><path d="M-5.1-6.2-5.1 7.4 0 10.3 0-3.3Z" fill="${color}" ${linea}/><path d="M0-3.3 0 10.3 5.1 7.4 5.1-6.2Z" fill="${color}" ${linea}/><path d="M5.1-10.3 5.1 7.4 7.4 6.1 7.4-11.6Z" fill="${color}" ${linea}/>`;
   } else {
-    forma = `<path d="M-9.4 7.6 0-13.2 9.2 6.6Z" fill="${color}" ${linea}/><path d="M0-13.2 9.2 6.6 2.6 10.2Z" fill="#000" opacity=".3"/>`;
+    forma = `<path d="M-9.4 7.6 0-13.2 9.2 6.6Z" fill="${color}" ${linea}/>`;
   }
   return forma;
 }
