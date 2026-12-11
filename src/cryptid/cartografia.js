@@ -2,7 +2,7 @@
 import { coordenada, terrenos, colores } from "./mapa.js";
 import { nombres } from "./motor.js";
 
-export const tintas = ["#d94c37", "#279dd2", "#ee9628", "#9553b4", "#109b84"];
+export const tintas = ["#d94c37", "#1a3ad6", "#ee9628", "#9553b4", "#62c418"];
 export const fondos = { F: "#39ab64", A: "#49b8ee", M: "#c5c6c6", P: "#4b3263", D: "#ffda49" };
 
 function hexagono(radio) {
