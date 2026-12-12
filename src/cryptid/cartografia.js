@@ -180,7 +180,7 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       const y = 4 + alto * (fila + 0.5 + (col % 2) * 0.5);
       const px = modo === "2d" ? x + 40 : 87 + 0.985 * x - 0.174 * y;
       const py = modo === "2d" ? y + 20 : 14 + 0.118 * x + 0.67 * y;
-      const atenuada = posibles && !posibles[c.i];
+      const atenuada = posibles && !posibles[c.i] && c.i !== marca;
       const esOso = c.animal === "oso";
       const anillo = hexagono(26.6);
       const animal = c.animal
@@ -195,6 +195,7 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       <title>${etiqueta}</title><g transform="${superficie}"><polygon transform="translate(1 4)" points="${hex}" fill="#564b39" stroke="#362f25" stroke-width=".8"/><polygon points="${hex}" fill="url(#tinta-${c.terreno})" stroke="#f7f1e4" stroke-width="1.15"/>
       ${detalles ? paisaje(c, true) : ""}
       ${posibles && posibles[c.i] && tinte === "cubo" ? `<polygon points="${hex}" fill="#f6d48a" class="hueco" opacity=".55"/>` : ""}
+      ${posibles && posibles[c.i] && tinte === "disco" ? `<polygon points="${hex}" fill="#d7f3c4" class="hueco" opacity=".62"/>` : ""}
       ${atenuada ? `<polygon points="${hex}" fill="#08141a" class="fuera-pista" opacity=".8"/>` : ""}
       ${animal}
       ${elegida || consultada ? `<polygon points="${anilloSel}" fill="${consultada ? "#f6d48a" : "#fff6d2"}" opacity=".42"/><polygon points="${hexagono(26.8)}" fill="none" stroke="#fffdf6" stroke-width="3.6"/><polygon points="${hexagono(30.5)}" fill="none" stroke="#f3cb79" stroke-width="2.2"/>` : ""}

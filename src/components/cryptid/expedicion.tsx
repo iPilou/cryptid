@@ -323,12 +323,15 @@ export function Expedicion() {
   const marca =
     partida?.fase === "confirma" && partida.consulta
       ? partida.consulta.i
-      : anuncio != null
-        ? anuncio
-        : partida?.turno === 0 && partida.fase === "turno" && seleccion >= 0
-          ? seleccion
-          : -1;
+      : partida?.fase === "disco" && partida.busqueda != null
+        ? partida.busqueda
+        : anuncio != null
+          ? anuncio
+          : partida?.turno === 0 && partida.fase === "turno" && seleccion >= 0
+            ? seleccion
+            : -1;
   const colocarCubo = Boolean(partida && partida.turno === 0 && partida.fase === "cubo");
+  const modoDisco = Boolean(partida && partida.turno === 0 && partida.fase === "disco");
   const mapaOpciones = {
     fichas: partida?.fichas,
     seleccion: partida?.fase === "fin" ? (partida.busqueda ?? -1) : seleccion,
@@ -336,10 +339,14 @@ export function Expedicion() {
       ? partida!.catalogo[partida!.pistas[0]].si.map(
           (vale: boolean, i: number) => !vale && disponible(partida!, i, 0),
         )
-      : marcar && partida
-        ? partida.catalogo[partida.pistas[0]].si
-        : null,
-    tinte: colocarCubo ? "cubo" : null,
+      : modoDisco
+        ? partida!.catalogo[partida!.pistas[0]].si.map(
+            (vale: boolean, i: number) => vale && disponible(partida!, i, 0),
+          )
+        : marcar && partida
+          ? partida.catalogo[partida.pistas[0]].si
+          : null,
+    tinte: colocarCubo ? "cubo" : modoDisco ? "disco" : null,
     modo: vistaMapa,
     marca,
     criatura: partida?.fase === "fin" ? (partida.busqueda ?? -1) : -1,
@@ -351,7 +358,6 @@ export function Expedicion() {
   const fichasElegidas = elegida && partida ? partida.fichas[seleccion] : [];
   const hayCubo = fichasElegidas.some((ficha) => !ficha.si);
   const puedeBuscar = Boolean(mia && elegida && mia.si[seleccion] && !hayCubo);
-  const modoDisco = partida?.fase === "disco";
   const puedeColocar = Boolean(
     partida &&
     mia &&
@@ -760,7 +766,7 @@ export function Expedicion() {
                           >
                             <Search /> Buscar aquí
                           </button>
-                          {!puedeBuscar && (
+                          {!puedeBuscar ? (
                             <p className="nota">
                               {hayCubo
                                 ? "Hay un cubo: esta casilla ya está descartada y no se puede buscar."
@@ -768,11 +774,26 @@ export function Expedicion() {
                                   ? "Los discos no impiden buscar. Tu pista no admite esta casilla."
                                   : "Tu pista no admite esta casilla."}
                             </p>
-                          )}
+                          ) : fichasElegidas.some((ficha) => ficha.jugador === 0) ? (
+                            <p className="nota">
+                              Puedes buscar aquí. Ya tienes un disco, así que el de esta búsqueda lo
+                              pondrás después en otra casilla de tu pista. La búsqueda no se mueve.
+                            </p>
+                          ) : fichasElegidas.length ? (
+                            <p className="nota">
+                              Puedes buscar aquí. Los discos de otros jugadores no lo impiden.
+                            </p>
+                          ) : null}
                         </div>
                       )}
                       {partida.turno === 0 && partida.fase !== "turno" && (
                         <div className="preguntas">
+                          {modoDisco && (
+                            <p className="nota">
+                              La búsqueda sigue en {coordenada(partida.busqueda ?? 0)}. Ya tienes un
+                              disco ahí, así que coloca este en otra casilla iluminada de tu pista.
+                            </p>
+                          )}
                           {puedeColocar && (
                             <button
                               className="primario"
@@ -795,9 +816,11 @@ export function Expedicion() {
                         !puedeColocar && (
                           <p className="nota">
                             {!disponible(partida, seleccion, 0)
-                              ? "Casilla ocupada."
+                              ? seleccion === partida.busqueda
+                                ? "Esa es la casilla de la búsqueda. El disco nuevo va en otra."
+                                : "Casilla ocupada."
                               : modoDisco
-                                ? "Elige una casilla de tu pista."
+                                ? "Elige una casilla iluminada de tu pista."
                                 : "Elige una casilla fuera de tu pista."}
                           </p>
                         )}

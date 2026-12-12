@@ -607,10 +607,13 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
   const marca =
     publica.fase === "confirma" && publica.consulta
       ? publica.consulta.i
-      : miTurno && publica.fase === "turno" && seleccion >= 0
-        ? seleccion
-        : -1;
+      : publica.fase === "disco" && publica.busqueda != null
+        ? publica.busqueda
+        : miTurno && publica.fase === "turno" && seleccion >= 0
+          ? seleccion
+          : -1;
   const colocarCubo = Boolean(miTurno && publica.fase === "cubo" && sala.pista);
+  const modoDisco = Boolean(miTurno && publica.fase === "disco" && sala.pista);
   const mapaHtml = dibujar(publica.mapa, {
     fichas: publica.fichas,
     seleccion,
@@ -619,15 +622,25 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
       ? sala.pista.si.map(
           (vale, i) => !vale && !publica.fichas[i]?.some((f) => !f.si || f.jugador === yo),
         )
-      : marcar
-        ? sala.pista.si
-        : null,
-    tinte: colocarCubo ? "cubo" : null,
+      : modoDisco
+        ? sala.pista.si.map(
+            (vale, i) => vale && !publica.fichas[i]?.some((f) => f.jugador === yo),
+          )
+        : marcar
+          ? sala.pista.si
+          : null,
+    tinte: colocarCubo ? "cubo" : modoDisco ? "disco" : null,
     modo: vista,
     marca,
     criatura: publica.fase === "fin" ? (publica.busqueda ?? -1) : -1,
   });
   const otros = publica.asientos.filter((asiento) => asiento.color !== yo && asiento.ocupado);
+  const puedeBuscarAqui = Boolean(
+    sala.pista &&
+    seleccion >= 0 &&
+    sala.pista.si[seleccion] &&
+    !publica.fichas[seleccion]?.some((f) => !f.si),
+  );
   const faltan = publica.asientos
     .filter((asiento) => !asiento.ocupado)
     .map((asiento) => asiento.nombre);
@@ -748,7 +761,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
                     : publica.fase === "cubo"
                       ? "Te toca otro cubo, en una casilla distinta que tu pista descarte."
                       : publica.fase === "disco"
-                        ? "Tu búsqueda necesita un disco en otra casilla que tu pista admita."
+                        ? `La búsqueda sigue en ${coordenada(publica.busqueda ?? 0)}. Ya tienes un disco ahí: coloca este en otra casilla iluminada de tu pista.`
                         : publica.fase === "fin"
                           ? `Hábitat en ${coordenada(publica.busqueda ?? 0)}.`
                           : "Pregunta a otro color o inicia la búsqueda."}
@@ -830,22 +843,28 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
                 disabled={
                   seleccion < 0 ||
                   ocupado ||
-                  !sala.pista.si[seleccion] ||
-                  Boolean(publica.fichas[seleccion]?.some((f) => !f.si))
+                  !puedeBuscarAqui
                 }
                 onClick={() => actuar({ tipo: "buscar", i: seleccion })}
               >
                 Buscar{seleccion >= 0 ? ` en ${coordenada(seleccion)}` : " aquí"}
               </button>
-              {seleccion >= 0 &&
-              (!sala.pista.si[seleccion] ||
-                publica.fichas[seleccion]?.some((f) => !f.si)) ? (
+              {seleccion >= 0 && !puedeBuscarAqui ? (
                 <p className="nota">
                   {publica.fichas[seleccion]?.some((f) => !f.si)
                     ? "Hay un cubo: esta casilla ya está descartada y no se puede buscar."
                     : publica.fichas[seleccion]?.some((f) => f.si)
                       ? "Los discos no impiden buscar. Tu pista no admite esta casilla."
                       : "Tu pista no admite esta casilla."}
+                </p>
+              ) : seleccion >= 0 && publica.fichas[seleccion]?.some((f) => f.jugador === yo) ? (
+                <p className="nota">
+                  Puedes buscar en {coordenada(seleccion)}. Ya tienes un disco, así que el de esta
+                  búsqueda lo pondrás después en otra casilla. La búsqueda no se mueve.
+                </p>
+              ) : seleccion >= 0 && publica.fichas[seleccion]?.some((f) => f.si) ? (
+                <p className="nota">
+                  Puedes buscar en {coordenada(seleccion)}. Los discos de otros jugadores no lo impiden.
                 </p>
               ) : null}
             </div>
@@ -855,7 +874,13 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
             <button
               type="button"
               className="primario confirmar"
-              disabled={seleccion < 0 || ocupado}
+              disabled={
+                seleccion < 0 ||
+                ocupado ||
+                (publica.fase === "disco" &&
+                  (!sala.pista?.si[seleccion] ||
+                    Boolean(publica.fichas[seleccion]?.some((f) => f.jugador === yo))))
+              }
               onClick={() =>
                 actuar({ tipo: publica.fase === "disco" ? "disco" : "cubo", i: seleccion })
               }
