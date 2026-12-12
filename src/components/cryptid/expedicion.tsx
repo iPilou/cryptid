@@ -239,7 +239,7 @@ export function Expedicion() {
     void fetch("/api/mesa", {
       method: "POST",
       headers: { "content-type": "application/json" },
-      body: JSON.stringify({ op: "anotar", nombre: quien, n: fuente.n, marca }),
+      body: JSON.stringify({ op: "anotar", nombre: quien, n: fuente.n, marca, rondas: fuente.ronda }),
     })
       .then((respuesta) => {
         if (!respuesta.ok) {
@@ -644,6 +644,9 @@ export function Expedicion() {
                   >
                     {vistaMapa === "3d" ? "Vista 2D" : "Vista 3D"}
                   </button>
+                  <span className="ronda">
+                    {partida.fase === "fin" ? `Ganada en ${partida.ronda}` : `Ronda ${partida.ronda}`}
+                  </span>
                 </div>
               </div>
               <aside className="panel">

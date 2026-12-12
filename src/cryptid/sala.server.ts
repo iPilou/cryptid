@@ -182,6 +182,7 @@ function anotarResultado(doc: Doc) {
     ganador: doc.partida.apodos[victoria],
     ganadorMaquina: victoria != null && maquinas.has(Number(victoria)),
     puntos: puntosDe(n),
+    rondas: Math.max(1, Number(doc.partida.ronda) || 1),
   };
 }
 
@@ -206,6 +207,7 @@ async function archivar(codigo: string, doc: Doc) {
           ganador: p.apodos[p.victoria],
           ganadorMaquina: new Set<number>(p.maquinas || []).has(Number(p.victoria)),
           puntos: puntosDe(Number(p.n)),
+          rondas: Math.max(1, Number(p.resultado?.rondas) || Number(p.ronda) || 1),
         },
         maquinas: p.maquinas || [],
       },
@@ -258,12 +260,9 @@ type MesaPublica = {
   ganador?: string;
   ganadorMaquina?: boolean;
   puntos?: number;
+  rondas?: number;
   solitaria?: boolean;
 };
-// Un listado de Blob cuenta incluso si solo devuelve una página pequeña.
-const PAGINA_LISTADO_BLOB = 128;
-const LECTURAS_BLOB_EN_PARALELO = 16;
-
 let cacheDirectorio: { hasta: number; mesas: MesaPublica[] } | null = null;
 export async function listarMesas() {
   if (cacheDirectorio && Date.now() < cacheDirectorio.hasta) return cacheDirectorio.mesas;
@@ -304,6 +303,7 @@ export async function listarMesas() {
         fecha: doc.partida.resultado?.fecha,
         ganador,
         puntos,
+        rondas: Number(doc.partida.resultado?.rondas) || undefined,
         ganadorMaquina: Boolean(ganoMaquina),
         libre: Boolean(doc.partida.libre),
         espectadores: Boolean(doc.partida.espectadores),
@@ -313,17 +313,16 @@ export async function listarMesas() {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     let cursor: string | undefined;
     do {
-      const pagina = await list({ prefix: "mesas/", cursor, limit: PAGINA_LISTADO_BLOB });
-      const archivos = pagina.blobs.filter((b) => b.pathname.endsWith(".json"));
-      for (let i = 0; i < archivos.length; i += LECTURAS_BLOB_EN_PARALELO) {
-        await Promise.all(
-          archivos.slice(i, i + LECTURAS_BLOB_EN_PARALELO).map(async (b) => {
+      const pagina = await list({ prefix: "mesas/", cursor, limit: 16 });
+      await Promise.all(
+        pagina.blobs
+          .filter((b) => b.pathname.endsWith(".json"))
+          .map(async (b) => {
             const codigo = b.pathname.slice(6, -5);
             const doc = await leerMesa(codigo);
             if (doc) await agregar(codigo, doc);
           }),
-        );
-      }
+      );
       cursor = pagina.hasMore ? pagina.cursor : undefined;
     } while (cursor);
   } else {
@@ -569,7 +568,7 @@ async function localizar(id: string) {
   if (process.env.BLOB_READ_WRITE_TOKEN) {
     let cursor: string | undefined;
     do {
-      const pagina = await list({ prefix: "mesas/", cursor, limit: PAGINA_LISTADO_BLOB });
+      const pagina = await list({ prefix: "mesas/", cursor, limit: 16 });
       for (const b of pagina.blobs) {
         if (!b.pathname.endsWith(".json")) continue;
         const codigo = b.pathname.slice(6, -5);
@@ -636,12 +635,13 @@ function avanzarMaquinas(partida: Record<string, any>) {
   }
 }
 
-export async function anotarVictoria(entrada: { nombre?: string; n?: number; marca?: string }) {
+export async function anotarVictoria(entrada: { nombre?: string; n?: number; marca?: string; rondas?: number }) {
   const nombre = nombreJugador(entrada.nombre);
   const n = Number(entrada.n);
   if (![3, 4, 5].includes(n)) fallo("La partida tiene que ser de 3, 4 o 5 jugadores.");
   const marca = typeof entrada.marca === "string" ? entrada.marca.toLowerCase().replace(/[^a-f0-9]/g, "") : "";
   if (marca.length < 16 || marca.length > 64) fallo("La partida no se puede anotar.");
+  const rondas = Math.min(99, Math.max(1, Math.round(Number(entrada.rondas)) || 1));
   const codigo = "historiadepartidas-" + marca;
   if (await leerMesa(codigo)) return { ok: true, puntos: puntosDe(n) };
   const rivales = Array.from({ length: n - 1 }, (_, i) => i + 1);
@@ -662,6 +662,7 @@ export async function anotarVictoria(entrada: { nombre?: string; n?: number; mar
         ganador: nombre,
         ganadorMaquina: false,
         puntos: puntosDe(n),
+        rondas,
       },
     },
   };

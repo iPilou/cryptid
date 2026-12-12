@@ -574,6 +574,9 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
         <button type="button" aria-pressed={vista === "3d"} onClick={() => setVista(vista === "3d" ? "2d" : "3d")}>
           {vista === "3d" ? "Vista 2D" : "Vista 3D"}
         </button>
+        <span className="ronda">
+          {publica.fase === "fin" ? `Ganada en ${publica.ronda}` : `Ronda ${publica.ronda}`}
+        </span>
         <button onClick={() => salir()}>Salir</button>
       </section>
     );
@@ -730,6 +733,9 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
             >
               {vista === "3d" ? "Vista 2D" : "Vista 3D"}
             </button>
+            <span className="ronda">
+              {publica.fase === "fin" ? `Ganada en ${publica.ronda}` : `Ronda ${publica.ronda}`}
+            </span>
           </div>
         </div>
         <aside className="panel">

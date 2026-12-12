@@ -78,7 +78,7 @@ function resolverBusqueda(s, frenar) {
   s.victoria = s.turno;
   s.fase = "fin";
   s.consulta = null;
-  s.historial.push(`Hábitat descubierto en ${coordenada(i)}.`);
+  s.historial.push(`Hábitat descubierto en ${coordenada(i)} · ronda ${s.ronda}.`);
 }
 export function jugar(s, movimiento, opciones = {}) {
   const { tipo, i, jugador } = movimiento;
