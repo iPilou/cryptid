@@ -1,3 +1,4 @@
+import { useVistaTablero } from "./vista-tablero";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
@@ -174,7 +175,7 @@ export function Expedicion() {
   const [marcar, setMarcar] = useState(false);
   const [ampliar, setAmpliar] = useState(false);
   const [guiaAbierta, setGuiaAbierta] = useState(false);
-  const [vistaMapa, setVistaMapa] = useState<"2d" | "3d">("3d");
+  const { modo: vistaMapa, detalles, controles } = useVistaTablero();
   const [numero, setNumero] = useState("");
   const [nombre, setNombre] = useState("");
   const [aviso, setAviso] = useState("");
@@ -347,7 +348,7 @@ export function Expedicion() {
           ? partida.catalogo[partida.pistas[0]].si
           : null,
     tinte: colocarCubo ? "cubo" : modoDisco ? "disco" : null,
-    modo: vistaMapa,
+    modo: vistaMapa, detalles,
     marca,
     criatura: partida?.fase === "fin" ? (partida.busqueda ?? -1) : -1,
   };
@@ -637,13 +638,7 @@ export function Expedicion() {
                   <button type="button" aria-pressed={marcar} onClick={() => setMarcar(!marcar)}>
                     <Focus /> Ver mi hábitat
                   </button>
-                  <button
-                    type="button"
-                    aria-pressed={vistaMapa === "3d"}
-                    onClick={() => setVistaMapa((valor) => (valor === "3d" ? "2d" : "3d"))}
-                  >
-                    {vistaMapa === "3d" ? "Vista 2D" : "Vista 3D"}
-                  </button>
+                  {controles}
                   <span className="ronda">
                     {partida.fase === "fin" ? `Ganada en ${partida.ronda}` : `Ronda ${partida.ronda}`}
                   </span>

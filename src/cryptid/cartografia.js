@@ -95,13 +95,13 @@ function ocupantes(celda, fichas, mostrarCriatura) {
 const paletas = { F: ["#71b96a", "#36895a"], M: ["#d9d8c8", "#9aa7a7"], A: ["#60c2e8", "#2c91c5"], P: ["#674771", "#392744"], D: ["#ffe578", "#edbc42"] };
 const gradientes = Object.entries(paletas).map(([t, [claro, oscuro]]) => `<linearGradient id="tinta-${t}" x2=".8" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="${claro}"/><stop offset="1" stop-color="${oscuro}"/></linearGradient>`).join("");
 
-function paisaje(c, sutil = true) {
+function paisaje(c, ocupado) {
   let semilla = 17 + (c.loseta || 1) * 131 + (c.local ?? c.i) * 73;
   const azar = () => (semilla = (Math.imul(1664525, semilla) + 1013904223) >>> 0) / 4294967296;
   const cantidad = { F: 30, M: 7, P: 8, D: 6, A: 10 }[c.terreno];
   const detalles = [];
-  const opacidad = sutil ? 0.42 : 1;
-  const factor = sutil ? 0.65 : 1;
+  const opacidad = ocupado ? 0.18 : 0.36;
+  const factor = 0.65;
   for (let i = 0; i < cantidad; i++) {
     const x = azar() * 48 - 24, y = azar() * 42 - 21;
     const escala = ((0.32 + azar() * (c.terreno === "F" ? 0.85 : 0.46)) * factor).toFixed(2);
@@ -192,8 +192,8 @@ export function dibujar(mapa, { fichas, seleccion = -1, posibles, apodos, detall
       const consultada = c.i === marca;
       const anilloSel = hexagono(27.4);
       return `<g transform="translate(${px.toFixed(2)} ${py.toFixed(2)})" role="button" tabindex="${c.i === Math.max(0, seleccion) ? 0 : -1}" data-celda="${c.i}" data-pista="${dato}" aria-pressed="${elegida}" aria-label="${etiqueta}">
-      <title>${etiqueta}</title><g transform="${superficie}"><polygon transform="translate(1 4)" points="${hex}" fill="#564b39" stroke="#362f25" stroke-width=".8"/><polygon points="${hex}" fill="url(#tinta-${c.terreno})" stroke="#f7f1e4" stroke-width="1.15"/>
-      ${detalles ? paisaje(c, true) : ""}
+      <title>${etiqueta}</title><g transform="${superficie}"><polygon visibility="${modo === "2d" ? "hidden" : "visible"}" transform="translate(1 4)" points="${hex}" fill="#564b39" stroke="#362f25" stroke-width=".8"/><polygon points="${hex}" fill="url(#tinta-${c.terreno})" stroke="#f7f1e4" stroke-width="1.15"/>
+      ${detalles ? paisaje(c, f.length || c.estructura || c.i === nido) : ""}
       ${posibles && posibles[c.i] && tinte === "cubo" ? `<polygon points="${hex}" fill="#f6d48a" class="hueco" opacity=".55"/>` : ""}
       ${posibles && posibles[c.i] && tinte === "disco" ? `<polygon points="${hex}" fill="#d7f3c4" class="hueco" opacity=".62"/>` : ""}
       ${atenuada ? `<polygon points="${hex}" fill="#08141a" class="fuera-pista" opacity=".8"/>` : ""}

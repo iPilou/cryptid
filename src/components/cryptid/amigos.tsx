@@ -1,3 +1,4 @@
+import { useVistaTablero } from "./vista-tablero";
 import { useEffect, useState, type FormEvent } from "react";
 import { codigoMesa } from "@/cryptid/codigo.js";
 import { coloresJugador } from "@/cryptid/colores-jugador.js";
@@ -81,7 +82,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
   const [seleccion, setSeleccion] = useState(-1);
   const [ampliar, setAmpliar] = useState(false);
   const [marcar, setMarcar] = useState(false);
-  const [vista, setVista] = useState<"2d" | "3d">("3d");
+  const { modo, detalles, controles } = useVistaTablero();
   const [nivelMaquina, setNivelMaquina] = useState<"facil" | "media" | "dificil">("media");
   const [ocupado, setOcupado] = useState(false);
   const [copiado, setCopiado] = useState(false);
@@ -563,17 +564,17 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
               __html: dibujar(publica.mapa, {
                 fichas: publica.fichas,
                 apodos: publica.apodos,
-                modo: vista,
+                modo, detalles,
               }),
             }}
           />
           <Leyenda avanzada={publica.avanzada} />
         </div>
         <p>{publica.historial.at(-1)}</p>
+        <div className="herramientas">
         <button onClick={() => setAmpliar(!ampliar)}>{ampliar ? "Ajustar" : "Ampliar"}</button>
-        <button type="button" aria-pressed={vista === "3d"} onClick={() => setVista(vista === "3d" ? "2d" : "3d")}>
-          {vista === "3d" ? "Vista 2D" : "Vista 3D"}
-        </button>
+        {controles}
+        </div>
         <span className="ronda">
           {publica.fase === "fin" ? `Ganada en ${publica.ronda}` : `Ronda ${publica.ronda}`}
         </span>
@@ -633,7 +634,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
           ? sala.pista.si
           : null,
     tinte: colocarCubo ? "cubo" : modoDisco ? "disco" : null,
-    modo: vista,
+    modo, detalles,
     marca,
     criatura: publica.fase === "fin" ? (publica.busqueda ?? -1) : -1,
   });
@@ -725,14 +726,7 @@ export function Amigos({ onPartida }: { onPartida?: (enJuego: boolean) => void }
             >
               Ver mi hábitat
             </button>
-            <button
-              type="button"
-              className="pildora"
-              aria-pressed={vista === "3d"}
-              onClick={() => setVista((valor) => (valor === "3d" ? "2d" : "3d"))}
-            >
-              {vista === "3d" ? "Vista 2D" : "Vista 3D"}
-            </button>
+            {controles}
             <span className="ronda">
               {publica.fase === "fin" ? `Ganada en ${publica.ronda}` : `Ronda ${publica.ronda}`}
             </span>
